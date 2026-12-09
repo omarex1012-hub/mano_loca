@@ -155,28 +155,36 @@ const COL=['r','y','g','b'];
 const CN={r:'Coral',y:'Oro',g:'Menta',b:'Violeta'};
 const LIGHTS=['#ff4d6d','#3fd0ff','#b6ff3b','#ffb23f','#c77dff','#3dffb5','#ff7ae6','#fff04d'];
 const PRESETS={
-  'Clásico':{cover:true,start:7,infinite:false,stack:false,plus2:true,wild:4,plus4:4,plus6:0,plus10:0,plus99:0,all:0,dis:0,trade:0,gift:0,shield:0,r0:false,r7:false,rr:0,rrMode:'gun',rrN:5,drawUntil:false,multi:false,dodge:false,last:true,timer:false,timerS:15,mercy:false,mercyMax:25},
-  'Frenético':{cover:true,start:7,infinite:false,stack:true,plus2:true,wild:4,plus4:4,plus6:2,plus10:1,plus99:1,all:1,dis:1,trade:2,gift:2,shield:2,r0:true,r7:true,rr:2,rrMode:'gun',rrN:5,drawUntil:true,multi:true,dodge:true,last:true,timer:false,timerS:15,mercy:true,mercyMax:25},
-  'Caos total':{cover:true,start:10,infinite:true,stack:true,plus2:true,wild:4,plus4:8,plus6:4,plus10:4,plus99:3,all:2,dis:2,trade:4,gift:4,shield:4,r0:true,r7:true,rr:4,rrMode:'gun',rrN:8,drawUntil:true,multi:true,dodge:true,last:true,timer:true,timerS:10,mercy:true,mercyMax:30}
+  'Clásico':{cover:true,start:7,infinite:false,stack:false,plus2:true,wild:4,plus4:4,plus6:0,plus10:0,plus99:0,all:0,dis:0,trade:0,gift:0,shield:0,r0:false,r7:false,rr:0,rrMode:'gun',rrN:5,drawUntil:false,multi:false,dodge:false,last:true,timer:false,timerS:15,mercy:false,mercyMax:25,plus4c:0,plus6c:0,plus10c:0,tradec:0,giftc:0,shieldc:0,rrc:0},
+  'Frenético':{cover:true,start:7,infinite:false,stack:true,plus2:true,wild:4,plus4:2,plus6:1,plus10:1,plus99:1,all:1,dis:1,trade:1,gift:1,shield:1,r0:true,r7:true,rr:1,rrMode:'gun',rrN:5,drawUntil:true,multi:true,dodge:true,last:true,timer:false,timerS:15,mercy:true,mercyMax:25,plus4c:1,plus6c:1,plus10c:0,tradec:1,giftc:1,shieldc:1,rrc:1},
+  'Caos total':{cover:true,start:10,infinite:true,stack:true,plus2:true,wild:4,plus4:6,plus6:3,plus10:3,plus99:3,all:2,dis:2,trade:3,gift:3,shield:3,r0:true,r7:true,rr:3,rrMode:'gun',rrN:8,drawUntil:true,multi:true,dodge:true,last:true,timer:true,timerS:10,mercy:true,mercyMax:30,plus4c:2,plus6c:2,plus10c:1,tradec:1,giftc:1,shieldc:1,rrc:1}
 };
 const RULES=[
   ['#','Mazo'],
   ['start','num','Cartas iniciales','Cuántas recibe cada uno',3,20],
   ['infinite','chk','Mazo infinito','Nunca se acaba: cada carta robada sale al azar'],
   ['#','Cartas de castigo'],
+  ['#','Las multicolor se tiran sobre cualquier carta. Las de color solo sobre su color o sobre una carta igual. Tras un 2 Coral solo vale Coral, un 2 o una multicolor.','note'],
   ['plus2','chk','Cartas +2','Dos por color'],
-  ['plus4','num','Comodín +4','Cuántas hay en el mazo',0,12],
-  ['plus6','num','Comodín +6','Cuántas hay en el mazo',0,12],
-  ['plus10','num','Comodín +10','Cuántas hay en el mazo',0,12],
-  ['plus99','num','Comodín +99','La bomba: el siguiente roba 99',0,6],
+  ['plus4','num','+4 multicolor','Se tira sobre cualquier carta (rara)',0,12],
+  ['plus4c','num','+4 de color (por color)','Solo sobre su color o sobre otro +4',0,4],
+  ['plus6','num','+6 multicolor','Se tira sobre cualquier carta (rara)',0,12],
+  ['plus6c','num','+6 de color (por color)','Solo sobre su color o sobre otro +6',0,4],
+  ['plus10','num','+10 multicolor','Se tira sobre cualquier carta (muy rara)',0,12],
+  ['plus10c','num','+10 de color (por color)','Solo sobre su color o sobre otro +10',0,4],
+  ['plus99','num','+99 multicolor','La bomba: el siguiente roba 99 (rarísima)',0,6],
   ['#','Cartas especiales'],
-  ['wild','num','Comodines','Solo cambian el color',0,12],
+  ['wild','num','Comodín multicolor','Solo cambia el color',0,12],
   ['all','num','Saltar a todos (por color)','Vuelves a jugar tú',0,4],
   ['dis','num','Descarte de color (por color)','Tiras también todas tus cartas de ese color',0,4],
-  ['trade','num','Comodín Trueque','Cambias tu mano con quien elijas',0,12],
-  ['gift','num','Comodín Lluvia','Todos los demás roban 2',0,12],
-  ['shield','num','Comodín Escudo','Anula cualquier castigo acumulado',0,12],
-  ['rr','num','Ruleta rusa','Comodín que activa la ruleta',0,8],
+  ['trade','num','Trueque multicolor','Cambias tu mano con quien elijas',0,12],
+  ['tradec','num','Trueque de color (por color)','Igual, pero solo sobre su color',0,4],
+  ['gift','num','Lluvia multicolor','Todos los demás roban 2',0,12],
+  ['giftc','num','Lluvia de color (por color)','Igual, pero solo sobre su color',0,4],
+  ['shield','num','Escudo multicolor','Anula cualquier castigo acumulado',0,12],
+  ['shieldc','num','Escudo de color (por color)','Sobre su color, o contra cualquier castigo',0,4],
+  ['rr','num','Ruleta rusa multicolor','Activa la ruleta',0,8],
+  ['rrc','num','Ruleta rusa de color (por color)','Igual, pero solo sobre su color',0,4],
   ['rrMode','sel','Tipo de ruleta','Revólver: todos aprietan el gatillo. Color: el siguiente voltea cartas hasta salir el color'],
   ['rrN','num','Castigo del revólver','Cartas para quien recibe la bala',1,30],
   ['#','Reglas'],
@@ -194,7 +202,7 @@ const RULES=[
   ['mercyMax','num','Límite de cartas','Para la eliminación',10,120]
 ];
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let R=Object.assign({},PRESETS['Frenético'],ls.get('ml-rules')||{});
+let R=Object.assign({},PRESETS['Frenético'],ls.get('ml-rules2')||{});
 let SEATS=ls.get('ml-seats')||[{name:'Jugador 1',bot:false},{name:'Jugador 2',bot:false},{name:'Bot Coco',bot:true}];
 let S=null,timer=null,uid=0,draft=null,NET=null,ONL=null;
 const $=id=>document.getElementById(id);
@@ -209,6 +217,7 @@ function buildDeck(){
   const d=[];const add=(c,v)=>d.push({id:++uid,c,v});
   for(const c of COL){add(c,'0');for(let n=1;n<=9;n++){add(c,''+n);add(c,''+n)}
     for(let k=0;k<2;k++){add(c,'skip');add(c,'rev');if(R.plus2)add(c,'+2')}
+    for(const [v,key] of [['+4','plus4c'],['+6','plus6c'],['+10','plus10c'],['trade','tradec'],['gift','giftc'],['shield','shieldc'],['rr','rrc']])for(let k=0;k<(R[key]||0);k++)add(c,v);
     for(let k=0;k<R.all;k++)add(c,'all');for(let k=0;k<R.dis;k++)add(c,'dis')}
   for(let k=0;k<R.wild;k++)add(null,'w');
   for(let k=0;k<R.plus4;k++)add(null,'+4');
@@ -470,7 +479,7 @@ function setupHTML(){
   <button class="btn" data-act="addp" ${draft.seats.length>=8?'disabled':''}>Añadir jugador</button>
   <p style="margin-top:8px;font-size:14px">Con dos o más personas, el juego tapa la mano entre turnos para que paséis el dispositivo.</p>`}
   <h3>Preajustes</h3><div class="row" style="justify-content:flex-start">${Object.keys(PRESETS).map(k=>`<button class="btn" data-act="preset" data-k="${k}">${k}</button>`).join('')}</div>
-  <div class="rules">${RULES.map(([k,t,n,d,mn,mx])=>k==='#'?`<h3 class="sec">${t}</h3>`:`<label class="rule" for="r_${k}"><span>${n}<small>${d}</small></span>${
+  <div class="rules">${RULES.map(([k,t,n,d,mn,mx])=>k==='#'?(n==='note'?`<p class="sec" style="margin:0 0 6px!important;font-size:14px">${t}</p>`:`<h3 class="sec">${t}</h3>`):`<label class="rule" for="r_${k}"><span>${n}<small>${d}</small></span>${
     t==='chk'?`<input type="checkbox" id="r_${k}" data-rule="${k}" ${r[k]?'checked':''}>`:
     t==='sel'?`<select id="r_${k}" data-rule="${k}"><option value="gun" ${r[k]==='gun'?'selected':''}>Revólver</option><option value="color" ${r[k]==='color'?'selected':''}>Color</option></select>`:
     `<input type="number" id="r_${k}" data-rule="${k}" min="${mn}" max="${mx}" value="${r[k]}">`}</label>`).join('')}</div>
@@ -506,7 +515,7 @@ function act(d,who,b){
   else if(a==='addp'){readDraft();draft.seats.push({name:'Jugador '+(draft.seats.length+1),bot:false});renderOv()}
   else if(a==='rm'&&b){readDraft();draft.seats.splice(+b.dataset.i,1);renderOv()}
   else if(a==='preset'&&b){readDraft();Object.assign(draft.R,PRESETS[b.dataset.k]);renderOv()}
-  else if(a==='deal'){readDraft();R=draft.R;ls.set('ml-rules',R);if(!NET){const names=new Set();draft.seats.forEach((s,i)=>{while(names.has(s.name))s.name+=' '+(i+1);names.add(s.name)});SEATS=draft.seats;ls.set('ml-seats',SEATS)}draft=null;if(NET&&ONL)ONL.open=false;newGame(false)}
+  else if(a==='deal'){readDraft();R=draft.R;ls.set('ml-rules2',R);if(!NET){const names=new Set();draft.seats.forEach((s,i)=>{while(names.has(s.name))s.name+=' '+(i+1);names.add(s.name)});SEATS=draft.seats;ls.set('ml-seats',SEATS)}draft=null;if(NET&&ONL)ONL.open=false;newGame(false)}
   else if(a==='again'){draft=null;if(ONL)ONL.open=false;newGame(true)}
   else if(a==='reveal'&&S.phase==='cover'){S.phase='play';arm();render()}
   else if(a==='draw'&&S.phase==='play'&&human)doDraw();
