@@ -196,6 +196,13 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 .tog i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
 .tog.on i{background:var(--g)}.tog.on i::after{transform:translateX(18px)}
 @media(max-width:600px){header .btn{min-height:40px;padding:6px 10px;font-size:14px}header .hbtn{width:40px}.hand{--cw:56px;padding-inline:16px}.left small{font-size:10px}}
+#fly{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
+#fly .card{position:fixed}
+.banner{position:fixed;left:50%;top:18%;padding:10px 26px;border-radius:999px;background:var(--bc,var(--gold));color:#fff;font:400 clamp(26px,6vw,42px)/1.1 "Lilita One",sans-serif;text-shadow:0 3px 0 #0006;box-shadow:0 10px 30px #000a,0 0 0 4px #fff3;white-space:nowrap}
+.hand .card.drag{transition:none!important;z-index:30;cursor:grabbing;box-shadow:0 0 0 3px var(--gold),0 24px 40px #000c!important}
+.hand .card.ok{touch-action:none;cursor:grab}
+#discard.drop{filter:drop-shadow(0 0 18px var(--gold))}
+#discard{transition:filter .15s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -224,6 +231,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
   <div class="dock" id="dock"></div>
 </div>
 <div id="ov"></div>
+<div id="fly" aria-hidden="true"></div>
 <script>
 {
 const COL=['r','y','g','b'];
@@ -515,6 +523,7 @@ function viewer(){
 }
 let SORT=ls.get('ml-sort')||'color',HELP=false,PREVH=null;
 function render(){
+  const snap=animSnap();
   const p=cur(),vi=viewer(),mine=vi===S.turn&&S.phase==='play'&&!p.bot;
   sfx();
   const N=S.players.length,hs=S.players.map((q,i)=>i).filter(i=>!S.players[i].bot),base=NET?Math.max(0,vi):hs.length===1?hs[0]:0;
@@ -543,10 +552,11 @@ function render(){
       <button class="btn" data-act="pass" data-gp-action="pass" ${mine&&S.drew&&!S.pending?'':'disabled'}>Pasar</button>
       ${R.last?`<button class="btn ${me.said?'hot':''}" data-act="last" data-gp-action="uno" ${mine&&me.hand.length===2?'':'disabled'}>¡Última!</button>`:''}
       <button class="btn ico" data-act="sort" title="Ordenar por ${SORT==='num'?'color':'número'}" aria-label="Cambiar orden">${SORT==='num'?'123':'●●'}</button></div>
-      <div class="hand ${hand.length>14?'many':''}">${hand.map(c=>cardHTML(c,(mine?(canPlay(c)?'ok':'no'):'')+(fresh&&!fresh.has(c.id)?' new':''),mine?`data-play="${c.id}" data-gp-card`:'tabindex="-1"')).join('')}</div>`;
+      <div class="hand ${hand.length>14?'many':''}">${hand.map(c=>cardHTML(c,(mine?(canPlay(c)?'ok':'no'):'')+(fresh&&!fresh.has(c.id)?' new':''),(mine?`data-play="${c.id}" data-gp-card`:'tabindex="-1"')+` data-cid="${c.id}"`)).join('')}</div>`;
   }else{PREVH=null;dock='<div style="min-height:120px"></div>'}
   $('dock').innerHTML=dock;
   renderOv();
+  animAfter(snap);
   netBcast();
 }
 function confetti(){let s='';for(let k=0;k<70;k++)s+=`<i style="left:${Math.random()*100}%;background:${['var(--r)','var(--y)','var(--g)','var(--b)','#fff'][k%5]};animation-delay:${(Math.random()*1.5).toFixed(2)}s;animation-duration:${(2.4+Math.random()*2).toFixed(2)}s;transform:rotate(${Math.random()*360|0}deg)"></i>`;return `<div class="confetti" aria-hidden="true">${s}</div>`}
@@ -555,6 +565,7 @@ function helpHTML(){
     [{c:'g',v:'skip'},'Salto','El siguiente pierde el turno.'],[{c:'b',v:'rev'},'Reversa','Cambia el sentido del juego.'],
     ...CARD_KEYS.filter(k=>R.cards&&R.cards[k[0]]).map(k=>[{c:['w','plus99'].includes(k[0])?null:(R.colorSp||k[0]==='plus2'||k[0]==='all'||k[0]==='dis')?'y':null,v:{plus2:'+2',plus4:'+4',plus6:'+6',plus10:'+10',plus99:'+99'}[k[0]]||k[0]},k[1],k[2]])];
   return `<div class="box help" data-gp-modal><h2>Las cartas</h2><p>Las cartas multicolor se tiran sobre cualquier carta. Las de color, solo sobre su color o sobre una carta igual. Las que tienen un rombo brillante son raras.</p>
+  <p>Puedes arrastrar una carta hasta la pila para tirarla. Con teclado: <b>1</b> a <b>9</b> tiran la carta jugable de ese lugar, <b>R</b> roba, <b>P</b> pasa, <b>U</b> grita ¡Última! y <b>O</b> ordena tu mano.</p>
   <div class="hl">${show.map(([c,n,d])=>`<div>${cardHTML(c,'','tabindex="-1"')}<span><b>${n}</b>${esc(d)}</span></div>`).join('')}</div>
   <div class="foot"><button class="btn hot" data-act="helpx" data-gp-action="cancel">Entendido</button></div></div>`;
 }
@@ -962,6 +973,132 @@ function sfx(){
     else if(now.phase==='play'&&vi===S.turn&&vi>=0&&!S.players[vi].bot&&(p.turn!==now.turn||p.phase!=='play'))FX.turn();
   }catch(e){}
 }
+/* ---------- animaciones (Web Animations API, se disparan comparando el estado en render) ---------- */
+const ANIM={prev:null,reduce:false,drag:null,eatClick:false};
+try{const mq=matchMedia('(prefers-reduced-motion: reduce)');ANIM.reduce=mq.matches;mq.addEventListener&&mq.addEventListener('change',e=>ANIM.reduce=e.matches)}catch(e){}
+function animSnap(){
+  if(!S||ANIM.reduce)return null;
+  const r={hand:{},seats:[]};
+  document.querySelectorAll('.hand .card[data-cid]').forEach(e=>r.hand[e.dataset.cid]=e.getBoundingClientRect());
+  document.querySelectorAll('#seats .seat').forEach((e,i)=>r.seats[i]=e.getBoundingClientRect());
+  return r;
+}
+const mid=r=>({x:r.left+r.width/2,y:r.top+r.height/2});
+function flyFrom(el,from,o={}){
+  if(!el||!from||!el.animate)return;
+  const to=el.getBoundingClientRect();if(!to.width)return;
+  const a=mid(from),b=mid(to),s=Math.max(.25,Math.min(2.5,(from.width||to.width)/to.width));
+  const end=o.end||el.style.transform||'none';
+  el.style.animation='none';
+  el.animate([{transform:`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${o.s0||s}) rotate(${o.r0||0}deg)`,opacity:o.o0==null?1:o.o0},{transform:end,opacity:1}],
+    {duration:o.d||430,delay:o.delay||0,easing:o.ease||'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+}
+function ghost(html,from,to,o={}){
+  const lay=$('fly');if(!lay||!from||!to)return;
+  const w=document.createElement('div');w.innerHTML=html;const el=w.firstElementChild;if(!el)return;
+  const cw=Math.min(o.cw||56,to.width||56);
+  el.style.cssText+=`;position:fixed;--cw:${cw}px;left:${mid(to).x-cw/2}px;top:${mid(to).y-cw*.74}px;margin:0;pointer-events:none`;
+  lay.appendChild(el);
+  const a=mid(from),b=mid(el.getBoundingClientRect());
+  const an=el.animate([{transform:`translate(${a.x-b.x}px,${a.y-b.y}px) rotate(${o.r0||-20}deg) scale(.8)`,opacity:0},{opacity:1,offset:.15},{transform:`translate(0,0) rotate(${o.r1||0}deg) scale(${o.s1||.6})`,opacity:o.o1==null?0:o.o1}],
+    {duration:o.d||520,delay:o.delay||0,easing:'cubic-bezier(.3,.8,.3,1)',fill:'both'});
+  an.onfinish=()=>el.remove();an.oncancel=()=>el.remove();
+}
+function bump(el,k=1.25,d=380){if(el&&el.animate)el.animate([{transform:'scale(1)'},{transform:`scale(${k})`},{transform:'scale(1)'}],{duration:d,easing:'cubic-bezier(.3,1.6,.5,1)'})}
+function ripple(color){
+  const ring=$('ring');if(!ring)return;const r=ring.getBoundingClientRect(),lay=$('fly');if(!lay)return;
+  const el=document.createElement('div');const sz=Math.min(r.width,r.height)*.5;
+  el.style.cssText=`position:fixed;left:${mid(r).x-sz/2}px;top:${mid(r).y-sz/2}px;width:${sz}px;height:${sz}px;border-radius:50%;border:6px solid var(--${color});box-shadow:0 0 30px var(--${color}),inset 0 0 30px var(--${color});pointer-events:none`;
+  lay.appendChild(el);
+  const an=el.animate([{transform:'scale(.2)',opacity:.95},{transform:'scale(2.4)',opacity:0}],{duration:700,easing:'cubic-bezier(.2,.8,.3,1)'});
+  an.onfinish=()=>el.remove();
+}
+function banner(text,color){
+  const lay=$('fly');if(!lay)return;const el=document.createElement('div');el.className='banner';el.textContent=text;
+  if(color)el.style.setProperty('--bc',color);lay.appendChild(el);
+  const an=el.animate([{transform:'translate(-50%,-30px) scale(.7)',opacity:0},{transform:'translate(-50%,0) scale(1.05)',opacity:1,offset:.18},{transform:'translate(-50%,0) scale(1)',opacity:1,offset:.75},{transform:'translate(-50%,-14px) scale(.96)',opacity:0}],{duration:1500,easing:'ease-out'});
+  an.onfinish=()=>el.remove();
+}
+function animAfter(snap){
+  try{
+    const vi=viewer(),t=top();
+    const now={gid:S.gid,top:t&&t.id,color:S.color,dir:S.dir,turn:S.turn,phase:S.phase,lens:S.players.map(p=>p.hand.length),n:S.players.length};
+    const p=ANIM.prev;ANIM.prev=now;
+    if(!p||!snap||ANIM.reduce||document.hidden)return;
+    const seats=[...document.querySelectorAll('#seats .seat')],deck=$('deck'),deckR=deck&&deck.getBoundingClientRect();
+    const seatR=i=>seats[i]&&seats[i].getBoundingClientRect();
+    const back='<span class="card back"></span>';
+    if(now.gid!==p.gid||now.n!==p.n){ // reparto
+      const handCards=[...document.querySelectorAll('.hand .card')];
+      handCards.forEach((el,k)=>flyFrom(el,deckR,{delay:120+k*70,d:480,r0:-25,o0:0}));
+      S.players.forEach((q,i)=>{if(i===vi)return;for(let k=0;k<Math.min(5,q.hand.length);k++)ghost(back,deckR,seatR(i),{delay:k*110+i*35,d:480})});
+      return;
+    }
+    // carta tirada: vuela desde la mano o desde el asiento hasta el descarte
+    if(now.top!==p.top&&t){
+      const el=document.querySelector('#discard .top');
+      const from=snap.hand[now.top]||snap.seats[p.turn];
+      flyFrom(el,from,{d:snap.hand[now.top]?380:520,r0:snap.hand[now.top]?0:-35,s0:snap.hand[now.top]?1:.55});
+      if(dv(t)>=4||t.v==='rr'){const r=el&&el.getBoundingClientRect();if(r&&r.width)for(let k=0;k<8;k++)spark(r,k)}
+    }
+    // cartas robadas o castigos: del mazo a quien las recibe
+    const sum=a=>a.reduce((x,y)=>x+y,0);
+    if(now.top===p.top&&sum(now.lens)>sum(p.lens)){
+      now.lens.forEach((n,i)=>{const d=n-(p.lens[i]||0);if(d<=0)return;
+        if(i===vi)document.querySelectorAll('.hand .card.new').forEach((el,k)=>flyFrom(el,deckR,{delay:k*80,d:460,r0:-18,s0:.8}));
+        else for(let k=0;k<Math.min(d,8);k++)ghost(back,deckR,seatR(i),{delay:k*70,d:460});
+      });
+    }else if(now.top===p.top&&sum(now.lens)===sum(p.lens)){ // trueque o regla del 0: las manos viajan
+      const up=[],dn=[];now.lens.forEach((n,i)=>{const d=n-(p.lens[i]||0);if(d>0)up.push(i);if(d<0)dn.push(i)});
+      if(up.length&&dn.length)dn.forEach((a,k)=>{const b=up[k%up.length];for(let j=0;j<3;j++)ghost(back,seatR(a),seatR(b),{delay:j*90,d:600,r0:0,s1:.7})});
+    }
+    now.lens.forEach((n,i)=>{if(n!==p.lens[i]&&seats[i])bump(seats[i].querySelector('.n'),1.45)});
+    if(now.color!==p.color)ripple(now.color);
+    if(now.dir!==p.dir){const a=$('arw');if(a&&a.animate)a.animate([{transform:'rotate(0) scale(1)'},{transform:`rotate(${now.dir>0?180:-180}deg) scale(1.15)`},{transform:`rotate(${now.dir>0?360:-360}deg) scale(1)`}],{duration:700,easing:'cubic-bezier(.4,0,.2,1)'})}
+    if(now.turn!==p.turn&&now.phase!=='over'){bump(seats[now.turn],1.12,450);if(vi===now.turn&&vi>=0&&!S.players[vi].bot)banner('¡Tu turno!',`var(--${now.color})`)}
+    if(now.phase==='over'&&p.phase!=='over'&&S.winner!=null){const s=seats[S.winner];if(s){bump(s,1.35,700);const r=s.getBoundingClientRect();for(let k=0;k<12;k++)spark(r,k)}}
+  }catch(e){}
+}
+function spark(r,k){
+  const lay=$('fly');if(!lay)return;const el=document.createElement('i');const c=['var(--r)','var(--y)','var(--g)','var(--b)','#fff'][k%5];
+  el.style.cssText=`position:fixed;left:${mid(r).x-5}px;top:${mid(r).y-5}px;width:10px;height:10px;border-radius:50%;background:${c};box-shadow:0 0 10px ${c};pointer-events:none`;
+  lay.appendChild(el);const a=Math.random()*Math.PI*2,d=60+Math.random()*90;
+  const an=el.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.2)`,opacity:0}],{duration:650+Math.random()*300,easing:'cubic-bezier(.2,.8,.3,1)'});
+  an.onfinish=()=>el.remove();
+}
+// Arrastrar una carta a la pila para tirarla
+document.addEventListener('pointerdown',e=>{
+  const c=e.target.closest('.hand .card.ok[data-play]');if(!c||e.button>0)return;
+  ANIM.drag={el:c,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};
+});
+document.addEventListener('pointermove',e=>{
+  const d=ANIM.drag;if(!d||e.pointerId!==d.id)return;
+  const dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.on&&Math.hypot(dx,dy)>12){d.on=true;d.el.classList.add('drag');try{d.el.setPointerCapture(e.pointerId)}catch(_){}}
+  if(d.on){e.preventDefault();d.el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg) scale(1.08)`;
+    const pr=$('discard').getBoundingClientRect();$('discard').classList.toggle('drop',e.clientX>pr.left-30&&e.clientX<pr.right+30&&e.clientY>pr.top-30&&e.clientY<pr.bottom+30)}
+},{passive:false});
+function endDrag(e){
+  const d=ANIM.drag;if(!d||e.pointerId!==d.id)return;ANIM.drag=null;
+  const pile=$('discard'),over=pile&&pile.classList.contains('drop');if(pile)pile.classList.remove('drop');
+  if(!d.on)return;
+  ANIM.eatClick=true;setTimeout(()=>ANIM.eatClick=false,50);
+  d.el.classList.remove('drag');
+  if(over&&e.type==='pointerup'){d.el.click.call(d.el);return}
+  const from=d.el.style.transform;d.el.style.transform='';
+  if(d.el.animate)d.el.animate([{transform:from},{transform:''}],{duration:260,easing:'cubic-bezier(.3,1.4,.5,1)'});
+}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+document.addEventListener('click',e=>{if(ANIM.eatClick&&e.isTrusted&&e.target.closest('.hand')){e.stopImmediatePropagation();e.preventDefault()}},true);
+// Atajos de teclado: R robar, P pasar, U ¡Última!, O ordenar, 1-9 tirar la carta jugable número n
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test((e.target&&e.target.tagName)||''))return;
+  if(document.querySelector('#ov .box'))return;
+  const k=e.key.toLowerCase(),q=s=>{const b=document.querySelector(s);if(b&&!b.disabled){b.click();e.preventDefault()}};
+  if(k==='r')q('.bar [data-act=draw]');else if(k==='p')q('.bar [data-act=pass]');else if(k==='u')q('.bar [data-act=last]');else if(k==='o')q('.bar [data-act=sort]');
+  else if(/^[1-9]$/.test(k)){const ok=[...document.querySelectorAll('.hand .card.ok[data-play]')];const b=ok[+k-1];if(b){b.click();e.preventDefault()}}
+});
+
 function shake(){const r=$('ring');if(!r)return;r.classList.remove('shake');void r.offsetWidth;r.classList.add('shake')}
 function resume(){
   if(!S){newGame(false);return}
