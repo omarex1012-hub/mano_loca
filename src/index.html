@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mano Loca</title>
+<meta name="claude:search" content="Mano Loca es un juego de cartas de descarte frenético para jugar con amigos en el mismo dispositivo, en línea desde cada uno su teléfono o computadora con una sala de código, o contra bots. Se parece a los juegos de cartas de colores y números tipo ocho loco: igualas color o número, con cartas +2, +4, +6, +10, +99, salto, saltar a todos, reversa, comodín, trueque, escudo y ruleta rusa. Los jugadores se sientan alrededor de una mesa ovalada, cada uno con su luz que se enciende en su turno, y unas flechas en el centro marcan el sentido y el color. Tiene efectos de sonido y música de ambiente, cartas raras con brillo, contador de cartas por tirar y partidas a puntos. Un menú sencillo permite elegir modo, cartas y reglas: regla del 0 y del 7, apilar castigos, mazo infinito, tiempo por turno, eliminación por mano llena y más. Mesa de fieltro morado oscuro con cartas de coral, oro, menta y violeta.">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<!--STYLE-->
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Mano <span>Loca</span></h1>
+    <div class="sp"></div>
+    <button class="btn hbtn" data-act="snd" id="bsnd" title="Efectos de sonido" aria-label="Efectos de sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
+    <button class="btn hbtn" data-act="mus" id="bmus" title="Música de ambiente" aria-label="Música de ambiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg></button>
+    <button class="btn hbtn" data-act="help" title="Las cartas" aria-label="Ver las cartas">?</button>
+    <button class="btn" data-act="online" id="onl">Jugar en línea</button>
+    <button class="btn" data-act="setup" data-gp-action="menu">Mesa y reglas</button>
+    <button class="btn" data-act="again">Nueva partida</button>
+  </header>
+  <div class="mid">
+    <div class="ring" id="ring">
+      <div class="felt"></div>
+      <div class="arw" id="arw"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="4" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke" stroke="none"/></marker></defs><g fill="none" stroke-width="3.4" stroke-linecap="round" marker-end="url(#ah)"><path id="a1" d="M9.4 32.4A44 44 0 0 1 86 25"/><path id="a2" d="M90.6 67.6A44 44 0 0 1 14 75"/></g></svg></div>
+      <div class="center"><div class="piles"><button class="deck pile" id="deck" data-act="draw" aria-label="Robar del mazo"></button><div class="pile" id="discard"></div></div><div id="pend"></div></div>
+      <div id="fx"></div>
+      <div id="seats"></div>
+    </div>
+    <div class="log" id="log" data-act="hist" title="Ver todo el historial"></div>
+  </div>
+  <div class="dock" id="dock"></div>
+</div>
+<div id="ov"></div>
+<div id="fly" aria-hidden="true"></div>
+<div id="tip" role="tooltip"></div>
+<!--SCRIPT-->
+</body>
+</html>

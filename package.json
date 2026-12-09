@@ -1,0 +1,6 @@
+{
+  "name": "mano-loca",
+  "private": true,
+  "scripts": {"build": "node build.mjs", "check": "tsc -p tsconfig.json --noEmit"},
+  "devDependencies": {"typescript": "^5.9.3"}
+}

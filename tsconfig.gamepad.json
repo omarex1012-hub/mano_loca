@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {"outFile": "build/gamepad.js"},
+  "files": ["src/types.ts","src/gamepad.ts"]
+}
