@@ -18,9 +18,9 @@ const CARD_KEYS=[
   ['copy','Copia','Se vuelve la carta que quieras, menos el +99']
 ];
 const ALLCARDS=()=>Object.fromEntries(CARD_KEYS.map(k=>[k[0],true]));
-const BASE={mode:'normal',bots:'normal',start:7,infinite:false,rarity:'rara',colorSp:true,cards:ALLCARDS(),stack:true,dodge:true,multi:true,r0:true,r7:true,drawUntil:true,cover:true,last:true,timerS:0,mercyMax:25,rrMode:'gun',rrN:5,challenge:true,numEnd:false,forcePlay:false,points:0};
+const BASE={mode:'normal',bots:'normal',jumpIn:true,catchLast:true,start:7,infinite:false,rarity:'rara',colorSp:true,cards:ALLCARDS(),stack:true,dodge:true,multi:true,r0:true,r7:true,drawUntil:true,cover:true,last:true,timerS:0,mercyMax:25,rrMode:'gun',rrN:5,challenge:true,numEnd:false,forcePlay:false,points:0};
 const PRESETS={
-  'Clásico':Object.assign({},BASE,{rarity:'normal',colorSp:false,cards:{w:true,plus2:true,plus4:true},stack:false,dodge:false,multi:false,r0:false,r7:false,drawUntil:false,mercyMax:0,points:500}),
+  'Clásico':Object.assign({},BASE,{jumpIn:false,rarity:'normal',colorSp:false,cards:{w:true,plus2:true,plus4:true},stack:false,dodge:false,multi:false,r0:false,r7:false,drawUntil:false,mercyMax:0,points:500}),
   'Frenético':Object.assign({},BASE),
   'Caos total':Object.assign({},BASE,{start:10,infinite:true,rarity:'mucha',timerS:10,mercyMax:30,rrN:8,forcePlay:true}),
   'Ruleta rusa':Object.assign({},BASE,{mode:'rr',cards:{w:true,rr:true,shield:true,spy:true},rarity:'mucha',colorSp:true,rrMode:'gun',rrN:4,mercyMax:20,stack:false,dodge:false,challenge:false,r0:false,r7:false,drawUntil:false,points:0})
@@ -29,11 +29,12 @@ const PRESET_TXT={'Clásico':'Lo de siempre: +2, +4 y comodines. A 500 puntos.',
 const TOGGLES:[string,any[]][]=[
   ['Castigos',[['stack','Apilar castigos','Responde un castigo con otro igual o mayor y pásalo'],['dodge','Esquivar castigos','Un Salto o Reversa del color pasa el castigo'],['challenge','Desafiar el +4 multicolor','Si quien lo tiró tenía el color, roba él 4; si no, tú robas 6'],['mercyMax','Máximo de cartas por jugador','Quien llegue a este número queda eliminado. 0 = sin límite','num',[0,150]]]],
   ['Turnos',[['r0','Regla del 0','Todos pasan su mano en el sentido del juego'],['r7','Regla del 7','Cambias tu mano con quien elijas'],['drawUntil','Robar hasta poder jugar','Si no, robas solo una'],['forcePlay','Juega lo que robes','Si la carta robada se puede tirar, se tira sola'],['timerS','Tiempo por turno','Si se acaba, robas 1 y pierdes el turno','seg',[[0,'Sin límite'],[15,'15 s'],[10,'10 s'],[5,'5 s']]]]],
-  ['Mano',[['multi','Tirar iguales','Al tirar un número, tiras todas tus cartas con ese número'],['last','Gritar ¡Última!','Si no lo pulsas antes de quedarte con 1 carta, robas 2'],['numEnd','Terminar con número','Si tu última carta es especial, robas 2 y sigues'],['cover','Tapar cartas entre turnos','Con varias personas en un dispositivo']]],
+  ['Mano',[['multi','Tirar iguales','Al tirar un número, tiras todas tus cartas con ese número'],['last','Gritar ¡Última!','Si no lo pulsas antes de quedarte con 1 carta, robas 2'],['catchLast','Atrapar al que no gritó','Si alguien no grita ¡Última!, los demás tienen 4 s para atraparlo y que robe 2'],['jumpIn','Cortar','Si tienes una carta idéntica (mismo color y número) a la de la pila, tírala aunque no sea tu turno'],['numEnd','Terminar con número','Si tu última carta es especial, robas 2 y sigues'],['cover','Tapar cartas entre turnos','Con varias personas en un dispositivo']]],
   ['Partida',[['start','Cartas iniciales','Entre 3 y 20','num',[3,20]],['points','Duración','Gana quien llegue a los puntos sumando las cartas de los demás','seg',[[0,'1 ronda'],[200,'200 pts'],[500,'500 pts']]],['infinite','Mazo infinito','Nunca se acaba: cada carta robada sale al azar'],['rrMode','Ruleta rusa','','seg',[['gun','Revólver'],['color','Color']]],['rrN','Castigo de la bala','Cartas que roba quien recibe la bala','num',[1,30]],['bots','Bots','Qué tan bien juegan','seg',[['facil','Fácil'],['normal','Normal'],['dificil','Difícil']]]]]
 ];
 function normalize(r){
   r=Object.assign({},BASE,r||{});r.cards=Object.assign({},r.cards||{});
+  if(!r.v5){if(r.jumpIn==null)r.jumpIn=true;if(r.catchLast==null)r.catchLast=true;r.v5=true}
   if(!r.v4){if(Object.values(r.cards).filter(Boolean).length>6){if(r.cards.spy==null)r.cards.spy=true;if(r.cards.copy==null)r.cards.copy=true}r.v4=true}
   const cl=(v,a,b,d)=>{v=parseInt(v,10);return isNaN(v)?d:Math.max(a,Math.min(b,v))};
   r.start=cl(r.start,3,20,7);r.rrN=cl(r.rrN,1,30,5);r.mercyMax=cl(r.mercyMax,0,150,25);if(r.mercyMax>0&&r.mercyMax<r.start+3)r.mercyMax=r.start+3;
@@ -99,7 +100,7 @@ function newGame(keepWins){
   deck=fairDeal(players,deck);
   let i=deck.findIndex(c=>/^\d$/.test(c.v));
   const first=deck.splice(i,1)[0];
-  S={gid:Math.random()*1e9|0,chal:null,gain:0,matchOver:false,tpl:R.infinite?buildDeck():null,deadline:0,players,deck,pile:[first],color:first.c,dir:1,turn:Math.random()*players.length|0,pending:0,pendMin:0,drew:false,phase:'play',winner:null,wait:null,rr:null,log:[]};
+  S={gid:Math.random()*1e9|0,catchable:null,peek:null,chal:null,gain:0,matchOver:false,tpl:R.infinite?buildDeck():null,deadline:0,players,deck,pile:[first],color:first.c,dir:1,turn:Math.random()*players.length|0,pending:0,pendMin:0,drew:false,phase:'play',winner:null,wait:null,rr:null,log:[]};
   log(`Nueva ${R.points&&keepWins&&old&&!old.matchOver?'ronda':'partida'}. Empieza <b>${esc(cur().name)}</b>.`);
   begin();
 }
@@ -144,17 +145,52 @@ function timeUp(){
   drawFor(S.turn,1);advance(1);
 }
 function tick(){
+  if(S&&S.catchable&&!(NET&&NET.role==='guest')&&(Date.now()>S.catchable.until||S.players[S.catchable.who].hand.length!==1)){S.catchable=null;render()}
   if(!S||!S.deadline)return;
   const left=Math.max(0,Math.ceil((S.deadline-Date.now())/1000)),el=$('clock');
   if(el){el.textContent=left+' s';el.classList.toggle('pend',left<=3);if(left<=3&&left>0&&SND.lastLeft!==left)FX.tick();SND.lastLeft=left}
   if(!(NET&&NET.role==='guest')&&Date.now()>=S.deadline&&S.phase==='play'&&!cur().bot){S.deadline=0;timeUp()}
 }
-function advance(n){let t=S.turn;for(let k=0;k<n;k++)t=nextAlive(t);S.turn=t;begin()}
+function advance(n){let t=S.turn;for(let k=0;k<n;k++)t=nextAlive(t);S.turn=t;begin();schedJump()}
+/* Cortar: con una carta idéntica a la de arriba (mismo color y valor) puedes tirar fuera de tu turno */
+function canJump(i:number,c:Card){
+  const t=topCard();
+  return !!(R.jumpIn&&S&&S.phase==='play'&&S.pending===0&&i>=0&&i!==S.turn&&S.players[i]&&!S.players[i].out&&t&&c&&!isWild(c)&&!isWild(t)&&c.c===t.c&&c.v===t.v&&!t.copy);
+}
+function jumpIn(i:number,id:number){
+  const c=S.players[i].hand.find(x=>x.id===id);if(!c||!canJump(i,c))return false;
+  clearTimeout(timer);S.turn=i;S.drew=false;S.phase='play';S.deadline=0;
+  log(`¡<b>${esc(S.players[i].name)}</b> corta con ${label(c)}!`);
+  play(id);return true;
+}
+let jumpT:any=0,catchT:any=0;
+function schedJump(){
+  clearTimeout(jumpT);if(!R.jumpIn||(NET&&NET.role==='guest')||!S||S.phase!=='play'||S.pending)return;
+  const t=topCard(),odds={facil:.1,normal:.3,dificil:.65}[R.bots]||.3;
+  const cands=S.players.map((p,i)=>({p,i})).filter(({p,i})=>p.bot&&i!==S.turn&&!p.out&&p.hand.some(c=>canJump(i,c)));
+  if(!cands.length||Math.random()>odds)return;
+  const {p,i}=cands[Math.random()*cands.length|0],gid=S.gid,tid=t.id;
+  jumpT=setTimeout(()=>{if(!S||S.gid!==gid||!topCard()||topCard().id!==tid)return;const c=p.hand.find(x=>canJump(i,x));if(c){if(p.hand.length===2)p.said=Math.random()>.1;jumpIn(i,c.id)}},700+Math.random()*900);
+}
+/* Atrapar: si alguien se queda con 1 carta sin gritar ¡Última!, los demás tienen unos segundos para atraparlo */
+function catchLast(by:number){
+  const k=S.catchable;if(!k||Date.now()>k.until||by===k.who||!S.players[by]||S.players[by].out)return;
+  const v=S.players[k.who];S.catchable=null;drawFor(k.who,2);
+  log(`¡<b>${esc(S.players[by].name)}</b> atrapó a <b>${esc(v.name)}</b>! No gritó ¡Última! y roba 2.`);render();
+}
+function schedCatch(){
+  clearTimeout(catchT);if(NET&&NET.role==='guest')return;
+  const k=S.catchable;if(!k)return;const odds={facil:.35,normal:.7,dificil:.95}[R.bots]||.7;
+  const bots=S.players.map((p,i)=>i).filter(i=>i!==k.who&&S.players[i].bot&&!S.players[i].out);
+  if(!bots.length||Math.random()>odds)return;
+  const by=bots[Math.random()*bots.length|0];
+  catchT=setTimeout(()=>{if(S&&S.catchable&&S.catchable.who===k.who)catchLast(by)},1200+Math.random()*(R.bots==='dificil'?900:2000));
+}
 
 function play(id){
   const i=S.turn,p=cur(),k=p.hand.findIndex(c=>c.id===id);if(k<0)return;
   const c=p.hand[k];if(!canPlay(c))return;
-  p.hand.splice(k,1);
+  p.hand.splice(k,1);S.lastBy=i;
   S.chal=R.challenge&&isWild(c)&&c.v==='+4'&&S.pending===0?{by:i,could:p.hand.some(x=>x.c===S.color)}:null;
   let extra=[];
   if(R.multi&&/^\d$/.test(c.v))extra=p.hand.filter(x=>x.v===c.v);
@@ -165,6 +201,7 @@ function play(id){
   log(`<b>${esc(p.name)}</b> tira ${label(c)}${extra.length?` y ${extra.length} carta${extra.length>1?'s':''} más`:''}.`);
   if(p.hand.length===1&&R.last){
     if(p.said)log(`<b>${esc(p.name)}</b> grita ¡Última!`);
+    else if(R.catchLast){S.catchable={who:i,until:Date.now()+4000};schedCatch()}
     else{drawFor(i,2);log(`<b>${esc(p.name)}</b> no gritó ¡Última! y roba 2.`)}
   }
   p.said=false;

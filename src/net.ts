@@ -194,7 +194,7 @@ function netGuestData(m){
   if(m.t==='state'&&m.S&&Array.isArray(m.S.players)){
     const first=!NET.playing||!S||!NET.got;
     netClean(m.S);S=m.S;R=normalize(Object.assign({},R,m.R||{}));NET.me=typeof m.me==='number'&&m.me>=0?m.me:null;NET.playing=true;NET.got=true;
-    if(S.deadline)S.deadline+=Date.now()-(+m.at||Date.now());
+    const off=Date.now()-(+m.at||Date.now());if(S.deadline)S.deadline+=off;if(S.catchable)S.catchable.until+=off;
     if(first&&ONL)ONL.open=false;
     draft=null;render();
   }
@@ -210,6 +210,8 @@ function netClean(s){
   if(s.wait)s.wait=card(s.wait);
   s.gid=+s.gid||0;s.gain=+s.gain||0;s.matchOver=!!s.matchOver;s.players.forEach(p=>p.pts=+p.pts||0);
   s.chal=s.chal&&typeof s.chal==='object'?{by:+s.chal.by||0,could:false}:null;
+  s.lastBy=+s.lastBy||0;
+  s.catchable=s.catchable&&typeof s.catchable==='object'?{who:+s.catchable.who||0,until:+s.catchable.until||0}:null;
   s.peek=s.peek&&typeof s.peek==='object'?{by:+s.peek.by||0,target:+s.peek.target||0,cards:Array.isArray(s.peek.cards)?s.peek.cards.map(card):null}:null;
   if(!['play','cover','color','swap','roulette','wait','over','spy','peek','copy'].includes(s.phase))s.phase='wait';
   if(s.rr){s.rr.msg=txt(s.rr.msg||'');if(Array.isArray(s.rr.cards))s.rr.cards=s.rr.cards.map(card);s.rr.ch=+s.rr.ch||0;s.rr.bullet=+s.rr.bullet||0}

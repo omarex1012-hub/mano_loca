@@ -64,9 +64,9 @@ h1 span{color:var(--gold)}
 .card .pi{transform:rotate(-45deg);display:grid;place-items:center;width:100%;height:100%;color:var(--c)}
 .card .num{font-size:calc(var(--cw)*.6);line-height:1;color:var(--c);-webkit-text-stroke:calc(var(--cw)*.022) color-mix(in srgb,var(--c) 55%,#000);paint-order:stroke fill;text-shadow:0 calc(var(--cw)*.03) 0 color-mix(in srgb,var(--c) 50%,#000)}
 .card .num.ul{text-decoration:underline;text-decoration-thickness:calc(var(--cw)*.04);text-underline-offset:calc(var(--cw)*.04)}
-.card .num.pl{font-size:calc(var(--cw)*.4)}
-.card .num.l{font-size:calc(var(--cw)*.31)}
-.card .num.xl{font-size:calc(var(--cw)*.3)}
+.card .num.pl{font-size:calc(var(--cw)*.3);letter-spacing:-.04em}
+.card .num.l{font-size:calc(var(--cw)*.24)}
+.card .num.xl{font-size:calc(var(--cw)*.22)}
 .card .pi svg{width:76%;height:76%}
 .card .tl,.card .br{position:absolute;font-style:normal;font-size:calc(var(--cw)*.19);color:#fff;text-shadow:0 1px 0 #0007;z-index:3;line-height:1}
 .card .tl{top:7%;left:9%}.card .br{bottom:7%;right:9%;transform:rotate(180deg)}
@@ -91,8 +91,11 @@ h1 span{color:var(--gold)}
 .hand .card.ok{transform:translateY(-14px);box-shadow:0 0 0 3px var(--gold),0 0 20px #ffd16688,0 12px 18px #0008}
 .hand .card.ok:hover{transform:translateY(-26px) rotate(-2deg) scale(1.04)}
 .hand .card.no{filter:saturate(.35) brightness(.55)}
-.hand .card.new{animation:fly .55s cubic-bezier(.2,1.2,.4,1) both}
-@keyframes fly{from{transform:translate(0,-60vh) rotate(-30deg) scale(.6);opacity:0}}
+.hand .card.new{animation:fly .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes fly{from{transform:translateY(-36px) scale(.85);opacity:0}}
+.seat{transition:left .5s cubic-bezier(.22,1,.36,1),top .5s cubic-bezier(.22,1,.36,1),border-color .3s,box-shadow .3s,opacity .4s}
+.hand .card.jump{box-shadow:0 0 0 3px #3fd0ff,0 0 22px #3fd0ffaa,0 12px 18px #0008;transform:translateY(-10px)}
+.btn.catch{background:#3fd0ff;border-color:#3fd0ff;color:#06202a;animation:pulse .5s infinite alternate}
 .top{animation:land .38s cubic-bezier(.2,1.4,.5,1)}
 @keyframes land{from{transform:translate(-30px,60px) rotate(-30deg) scale(1.4);opacity:.2}}
 .wait{display:flex;gap:4px;justify-content:center;padding:18px;color:var(--mute);font-weight:800}
@@ -218,3 +221,4 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 .ping{font-size:12px;color:var(--mute);font-weight:800}
 .stats{font-size:14px;color:var(--mute);margin:14px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){.log{min-height:2.6em;font-size:14px;line-height:1.3}.log div+div{display:none}}

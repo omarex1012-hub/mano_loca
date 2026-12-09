@@ -128,7 +128,7 @@ function animAfter(snap){
     // carta tirada: vuela con arco y estela hasta el descarte
     if(now.top!==p.top&&t){
       const el=document.querySelector('#discard .top'),mine=!!snap.hand[now.top];
-      const from=snap.hand[now.top]||snap.seats[p.turn];
+      const from=snap.hand[now.top]||snap.seats[S.lastBy!=null?S.lastBy:p.turn];
       flyFrom(el,from,{d:mine?420:560,r0:mine?8:-35,s0:mine?1:.55,trail:inkOf(t.c),land:inkOf(t.c)});
       FX.whoosh(.3);
       const r=el&&el.getBoundingClientRect();
@@ -150,7 +150,10 @@ function animAfter(snap){
       });
     }else if(now.top===p.top&&sum(now.lens)===sum(p.lens)){ // trueque o regla del 0: las manos viajan
       const up=[],dn=[];now.lens.forEach((n,i)=>{const d=n-(p.lens[i]||0);if(d>0)up.push(i);if(d<0)dn.push(i)});
-      if(up.length&&dn.length){FX.swoosh();dn.forEach((a,k)=>{const b=up[k%up.length];for(let j=0;j<3;j++)ghost(back,seatR(a),seatR(b),{delay:j*90,d:640,r0:0,s1:.7})})}
+      if(up.length&&dn.length){FX.swoosh();
+        const handR=$('dhand')&&$('dhand').getBoundingClientRect(),src=(i:number)=>i===vi&&handR&&handR.width?handR:seatR(i);
+        dn.forEach((a,k)=>{const b=up[k%up.length];if(b===vi)return;for(let j=0;j<3;j++)ghost(back,src(a),seatR(b),{delay:j*90,d:640,r0:0,s1:.7})});
+        if(up.includes(vi)){const from=dn.find(a=>a!==vi);document.querySelectorAll('#dhand .card.new').forEach((el,k)=>flyFrom(el,seatR(from),{delay:120+k*55,d:560,r0:-15,s0:.5,lift:60}))}}
     }
     now.lens.forEach((n,i)=>{if(n!==p.lens[i]&&seats[i])bump(seats[i].querySelector('.n'),1.45)});
     now.lens.forEach((n,i)=>{if(n===1&&p.lens[i]>1&&!now.out[i]){bubble(seats[i],'¡Última!');FX.uno()}});

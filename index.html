@@ -75,9 +75,9 @@ h1 span{color:var(--gold)}
 .card .pi{transform:rotate(-45deg);display:grid;place-items:center;width:100%;height:100%;color:var(--c)}
 .card .num{font-size:calc(var(--cw)*.6);line-height:1;color:var(--c);-webkit-text-stroke:calc(var(--cw)*.022) color-mix(in srgb,var(--c) 55%,#000);paint-order:stroke fill;text-shadow:0 calc(var(--cw)*.03) 0 color-mix(in srgb,var(--c) 50%,#000)}
 .card .num.ul{text-decoration:underline;text-decoration-thickness:calc(var(--cw)*.04);text-underline-offset:calc(var(--cw)*.04)}
-.card .num.pl{font-size:calc(var(--cw)*.4)}
-.card .num.l{font-size:calc(var(--cw)*.31)}
-.card .num.xl{font-size:calc(var(--cw)*.3)}
+.card .num.pl{font-size:calc(var(--cw)*.3);letter-spacing:-.04em}
+.card .num.l{font-size:calc(var(--cw)*.24)}
+.card .num.xl{font-size:calc(var(--cw)*.22)}
 .card .pi svg{width:76%;height:76%}
 .card .tl,.card .br{position:absolute;font-style:normal;font-size:calc(var(--cw)*.19);color:#fff;text-shadow:0 1px 0 #0007;z-index:3;line-height:1}
 .card .tl{top:7%;left:9%}.card .br{bottom:7%;right:9%;transform:rotate(180deg)}
@@ -102,8 +102,11 @@ h1 span{color:var(--gold)}
 .hand .card.ok{transform:translateY(-14px);box-shadow:0 0 0 3px var(--gold),0 0 20px #ffd16688,0 12px 18px #0008}
 .hand .card.ok:hover{transform:translateY(-26px) rotate(-2deg) scale(1.04)}
 .hand .card.no{filter:saturate(.35) brightness(.55)}
-.hand .card.new{animation:fly .55s cubic-bezier(.2,1.2,.4,1) both}
-@keyframes fly{from{transform:translate(0,-60vh) rotate(-30deg) scale(.6);opacity:0}}
+.hand .card.new{animation:fly .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes fly{from{transform:translateY(-36px) scale(.85);opacity:0}}
+.seat{transition:left .5s cubic-bezier(.22,1,.36,1),top .5s cubic-bezier(.22,1,.36,1),border-color .3s,box-shadow .3s,opacity .4s}
+.hand .card.jump{box-shadow:0 0 0 3px #3fd0ff,0 0 22px #3fd0ffaa,0 12px 18px #0008;transform:translateY(-10px)}
+.btn.catch{background:#3fd0ff;border-color:#3fd0ff;color:#06202a;animation:pulse .5s infinite alternate}
 .top{animation:land .38s cubic-bezier(.2,1.4,.5,1)}
 @keyframes land{from{transform:translate(-30px,60px) rotate(-30deg) scale(1.4);opacity:.2}}
 .wait{display:flex;gap:4px;justify-content:center;padding:18px;color:var(--mute);font-weight:800}
@@ -229,6 +232,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 .ping{font-size:12px;color:var(--mute);font-weight:800}
 .stats{font-size:14px;color:var(--mute);margin:14px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){.log{min-height:2.6em;font-size:14px;line-height:1.3}.log div+div{display:none}}
 </style>
 </head>
 <body>
@@ -281,9 +285,9 @@ const CARD_KEYS = [
     ['copy', 'Copia', 'Se vuelve la carta que quieras, menos el +99']
 ];
 const ALLCARDS = () => Object.fromEntries(CARD_KEYS.map(k => [k[0], true]));
-const BASE = { mode: 'normal', bots: 'normal', start: 7, infinite: false, rarity: 'rara', colorSp: true, cards: ALLCARDS(), stack: true, dodge: true, multi: true, r0: true, r7: true, drawUntil: true, cover: true, last: true, timerS: 0, mercyMax: 25, rrMode: 'gun', rrN: 5, challenge: true, numEnd: false, forcePlay: false, points: 0 };
+const BASE = { mode: 'normal', bots: 'normal', jumpIn: true, catchLast: true, start: 7, infinite: false, rarity: 'rara', colorSp: true, cards: ALLCARDS(), stack: true, dodge: true, multi: true, r0: true, r7: true, drawUntil: true, cover: true, last: true, timerS: 0, mercyMax: 25, rrMode: 'gun', rrN: 5, challenge: true, numEnd: false, forcePlay: false, points: 0 };
 const PRESETS = {
-    'Clásico': Object.assign({}, BASE, { rarity: 'normal', colorSp: false, cards: { w: true, plus2: true, plus4: true }, stack: false, dodge: false, multi: false, r0: false, r7: false, drawUntil: false, mercyMax: 0, points: 500 }),
+    'Clásico': Object.assign({}, BASE, { jumpIn: false, rarity: 'normal', colorSp: false, cards: { w: true, plus2: true, plus4: true }, stack: false, dodge: false, multi: false, r0: false, r7: false, drawUntil: false, mercyMax: 0, points: 500 }),
     'Frenético': Object.assign({}, BASE),
     'Caos total': Object.assign({}, BASE, { start: 10, infinite: true, rarity: 'mucha', timerS: 10, mercyMax: 30, rrN: 8, forcePlay: true }),
     'Ruleta rusa': Object.assign({}, BASE, { mode: 'rr', cards: { w: true, rr: true, shield: true, spy: true }, rarity: 'mucha', colorSp: true, rrMode: 'gun', rrN: 4, mercyMax: 20, stack: false, dodge: false, challenge: false, r0: false, r7: false, drawUntil: false, points: 0 })
@@ -292,12 +296,19 @@ const PRESET_TXT = { 'Clásico': 'Lo de siempre: +2, +4 y comodines. A 500 punto
 const TOGGLES = [
     ['Castigos', [['stack', 'Apilar castigos', 'Responde un castigo con otro igual o mayor y pásalo'], ['dodge', 'Esquivar castigos', 'Un Salto o Reversa del color pasa el castigo'], ['challenge', 'Desafiar el +4 multicolor', 'Si quien lo tiró tenía el color, roba él 4; si no, tú robas 6'], ['mercyMax', 'Máximo de cartas por jugador', 'Quien llegue a este número queda eliminado. 0 = sin límite', 'num', [0, 150]]]],
     ['Turnos', [['r0', 'Regla del 0', 'Todos pasan su mano en el sentido del juego'], ['r7', 'Regla del 7', 'Cambias tu mano con quien elijas'], ['drawUntil', 'Robar hasta poder jugar', 'Si no, robas solo una'], ['forcePlay', 'Juega lo que robes', 'Si la carta robada se puede tirar, se tira sola'], ['timerS', 'Tiempo por turno', 'Si se acaba, robas 1 y pierdes el turno', 'seg', [[0, 'Sin límite'], [15, '15 s'], [10, '10 s'], [5, '5 s']]]]],
-    ['Mano', [['multi', 'Tirar iguales', 'Al tirar un número, tiras todas tus cartas con ese número'], ['last', 'Gritar ¡Última!', 'Si no lo pulsas antes de quedarte con 1 carta, robas 2'], ['numEnd', 'Terminar con número', 'Si tu última carta es especial, robas 2 y sigues'], ['cover', 'Tapar cartas entre turnos', 'Con varias personas en un dispositivo']]],
+    ['Mano', [['multi', 'Tirar iguales', 'Al tirar un número, tiras todas tus cartas con ese número'], ['last', 'Gritar ¡Última!', 'Si no lo pulsas antes de quedarte con 1 carta, robas 2'], ['catchLast', 'Atrapar al que no gritó', 'Si alguien no grita ¡Última!, los demás tienen 4 s para atraparlo y que robe 2'], ['jumpIn', 'Cortar', 'Si tienes una carta idéntica (mismo color y número) a la de la pila, tírala aunque no sea tu turno'], ['numEnd', 'Terminar con número', 'Si tu última carta es especial, robas 2 y sigues'], ['cover', 'Tapar cartas entre turnos', 'Con varias personas en un dispositivo']]],
     ['Partida', [['start', 'Cartas iniciales', 'Entre 3 y 20', 'num', [3, 20]], ['points', 'Duración', 'Gana quien llegue a los puntos sumando las cartas de los demás', 'seg', [[0, '1 ronda'], [200, '200 pts'], [500, '500 pts']]], ['infinite', 'Mazo infinito', 'Nunca se acaba: cada carta robada sale al azar'], ['rrMode', 'Ruleta rusa', '', 'seg', [['gun', 'Revólver'], ['color', 'Color']]], ['rrN', 'Castigo de la bala', 'Cartas que roba quien recibe la bala', 'num', [1, 30]], ['bots', 'Bots', 'Qué tan bien juegan', 'seg', [['facil', 'Fácil'], ['normal', 'Normal'], ['dificil', 'Difícil']]]]]
 ];
 function normalize(r) {
     r = Object.assign({}, BASE, r || {});
     r.cards = Object.assign({}, r.cards || {});
+    if (!r.v5) {
+        if (r.jumpIn == null)
+            r.jumpIn = true;
+        if (r.catchLast == null)
+            r.catchLast = true;
+        r.v5 = true;
+    }
     if (!r.v4) {
         if (Object.values(r.cards).filter(Boolean).length > 6) {
             if (r.cards.spy == null)
@@ -443,7 +454,7 @@ function newGame(keepWins) {
     deck = fairDeal(players, deck);
     let i = deck.findIndex(c => /^\d$/.test(c.v));
     const first = deck.splice(i, 1)[0];
-    S = { gid: Math.random() * 1e9 | 0, chal: null, gain: 0, matchOver: false, tpl: R.infinite ? buildDeck() : null, deadline: 0, players, deck, pile: [first], color: first.c, dir: 1, turn: Math.random() * players.length | 0, pending: 0, pendMin: 0, drew: false, phase: 'play', winner: null, wait: null, rr: null, log: [] };
+    S = { gid: Math.random() * 1e9 | 0, catchable: null, peek: null, chal: null, gain: 0, matchOver: false, tpl: R.infinite ? buildDeck() : null, deadline: 0, players, deck, pile: [first], color: first.c, dir: 1, turn: Math.random() * players.length | 0, pending: 0, pendMin: 0, drew: false, phase: 'play', winner: null, wait: null, rr: null, log: [] };
     log(`Nueva ${R.points && keepWins && old && !old.matchOver ? 'ronda' : 'partida'}. Empieza <b>${esc(cur().name)}</b>.`);
     begin();
 }
@@ -536,6 +547,10 @@ function timeUp() {
     advance(1);
 }
 function tick() {
+    if (S && S.catchable && !(NET && NET.role === 'guest') && (Date.now() > S.catchable.until || S.players[S.catchable.who].hand.length !== 1)) {
+        S.catchable = null;
+        render();
+    }
     if (!S || !S.deadline)
         return;
     const left = Math.max(0, Math.ceil((S.deadline - Date.now()) / 1000)), el = $('clock');
@@ -552,7 +567,68 @@ function tick() {
     }
 }
 function advance(n) { let t = S.turn; for (let k = 0; k < n; k++)
-    t = nextAlive(t); S.turn = t; begin(); }
+    t = nextAlive(t); S.turn = t; begin(); schedJump(); }
+/* Cortar: con una carta idéntica a la de arriba (mismo color y valor) puedes tirar fuera de tu turno */
+function canJump(i, c) {
+    const t = topCard();
+    return !!(R.jumpIn && S && S.phase === 'play' && S.pending === 0 && i >= 0 && i !== S.turn && S.players[i] && !S.players[i].out && t && c && !isWild(c) && !isWild(t) && c.c === t.c && c.v === t.v && !t.copy);
+}
+function jumpIn(i, id) {
+    const c = S.players[i].hand.find(x => x.id === id);
+    if (!c || !canJump(i, c))
+        return false;
+    clearTimeout(timer);
+    S.turn = i;
+    S.drew = false;
+    S.phase = 'play';
+    S.deadline = 0;
+    log(`¡<b>${esc(S.players[i].name)}</b> corta con ${label(c)}!`);
+    play(id);
+    return true;
+}
+let jumpT = 0, catchT = 0;
+function schedJump() {
+    clearTimeout(jumpT);
+    if (!R.jumpIn || (NET && NET.role === 'guest') || !S || S.phase !== 'play' || S.pending)
+        return;
+    const t = topCard(), odds = { facil: .1, normal: .3, dificil: .65 }[R.bots] || .3;
+    const cands = S.players.map((p, i) => ({ p, i })).filter(({ p, i }) => p.bot && i !== S.turn && !p.out && p.hand.some(c => canJump(i, c)));
+    if (!cands.length || Math.random() > odds)
+        return;
+    const { p, i } = cands[Math.random() * cands.length | 0], gid = S.gid, tid = t.id;
+    jumpT = setTimeout(() => { if (!S || S.gid !== gid || !topCard() || topCard().id !== tid)
+        return; const c = p.hand.find(x => canJump(i, x)); if (c) {
+        if (p.hand.length === 2)
+            p.said = Math.random() > .1;
+        jumpIn(i, c.id);
+    } }, 700 + Math.random() * 900);
+}
+/* Atrapar: si alguien se queda con 1 carta sin gritar ¡Última!, los demás tienen unos segundos para atraparlo */
+function catchLast(by) {
+    const k = S.catchable;
+    if (!k || Date.now() > k.until || by === k.who || !S.players[by] || S.players[by].out)
+        return;
+    const v = S.players[k.who];
+    S.catchable = null;
+    drawFor(k.who, 2);
+    log(`¡<b>${esc(S.players[by].name)}</b> atrapó a <b>${esc(v.name)}</b>! No gritó ¡Última! y roba 2.`);
+    render();
+}
+function schedCatch() {
+    clearTimeout(catchT);
+    if (NET && NET.role === 'guest')
+        return;
+    const k = S.catchable;
+    if (!k)
+        return;
+    const odds = { facil: .35, normal: .7, dificil: .95 }[R.bots] || .7;
+    const bots = S.players.map((p, i) => i).filter(i => i !== k.who && S.players[i].bot && !S.players[i].out);
+    if (!bots.length || Math.random() > odds)
+        return;
+    const by = bots[Math.random() * bots.length | 0];
+    catchT = setTimeout(() => { if (S && S.catchable && S.catchable.who === k.who)
+        catchLast(by); }, 1200 + Math.random() * (R.bots === 'dificil' ? 900 : 2000));
+}
 function play(id) {
     const i = S.turn, p = cur(), k = p.hand.findIndex(c => c.id === id);
     if (k < 0)
@@ -561,6 +637,7 @@ function play(id) {
     if (!canPlay(c))
         return;
     p.hand.splice(k, 1);
+    S.lastBy = i;
     S.chal = R.challenge && isWild(c) && c.v === '+4' && S.pending === 0 ? { by: i, could: p.hand.some(x => x.c === S.color) } : null;
     let extra = [];
     if (R.multi && /^\d$/.test(c.v))
@@ -575,6 +652,10 @@ function play(id) {
     if (p.hand.length === 1 && R.last) {
         if (p.said)
             log(`<b>${esc(p.name)}</b> grita ¡Última!`);
+        else if (R.catchLast) {
+            S.catchable = { who: i, until: Date.now() + 4000 };
+            schedCatch();
+        }
         else {
             drawFor(i, 2);
             log(`<b>${esc(p.name)}</b> no gritó ¡Última! y roba 2.`);
@@ -926,6 +1007,98 @@ function botMove() {
         p.said = Math.random() > (lvl === 'facil' ? .4 : lvl === 'dificil' ? .02 : .15);
     play(c.id);
 }
+function setHTML(el, html) {
+    if (!el || el.dataset.h === html)
+        return false;
+    el.innerHTML = html;
+    el.dataset.h = html;
+    return true;
+}
+function syncAttrs(dst, src) {
+    for (const a of Array.from(dst.attributes))
+        if (a.name !== 'data-k' && a.name !== 'data-h' && !src.hasAttribute(a.name))
+            dst.removeAttribute(a.name);
+    for (const a of Array.from(src.attributes))
+        if (dst.getAttribute(a.name) !== a.value)
+            dst.setAttribute(a.name, a.value);
+}
+function patchKeyed(box, items) {
+    const old = new Map(), tmp = document.createElement('div');
+    for (const el of Array.from(box.children)) {
+        const k = el.dataset.k;
+        if (k != null && !old.has(k))
+            old.set(k, el);
+        else
+            el.remove();
+    }
+    items.forEach((it, i) => {
+        let el = old.get(it.key);
+        if (el) {
+            old.delete(it.key);
+            if (el.dataset.h !== it.html) {
+                tmp.innerHTML = it.html;
+                const n = tmp.firstElementChild;
+                if (n) {
+                    if (n.innerHTML !== el.innerHTML)
+                        el.innerHTML = n.innerHTML;
+                    syncAttrs(el, n);
+                }
+            }
+        }
+        else {
+            tmp.innerHTML = it.html;
+            el = tmp.firstElementChild;
+            if (!el)
+                return;
+        }
+        el.dataset.k = it.key;
+        el.dataset.h = it.html;
+        if (box.children[i] !== el)
+            box.insertBefore(el, box.children[i] || null);
+    });
+    old.forEach(el => el.remove());
+}
+/* Ventanas (color, ruleta, menú...) que entran y salen con transición en vez de aparecer de golpe. */
+function showOverlay(h, k) {
+    const ov = $('ov');
+    if (ov.dataset.h === h)
+        return;
+    const was = ov.dataset.h || '', calm = ANIM.reduce;
+    ov.dataset.h = h;
+    if (!h) {
+        if (!was || calm) {
+            ov.className = '';
+            ov.innerHTML = '';
+            return;
+        }
+        const box = ov.querySelector('.box');
+        if (box)
+            box.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(12px) scale(.95)', opacity: 0 }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
+        ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 190, easing: 'ease-in' }).onfinish = () => { if (!ov.dataset.h) {
+            ov.className = '';
+            ov.innerHTML = '';
+        } };
+        return;
+    }
+    const same = ov.dataset.k === k, st = ov.scrollTop;
+    ov.className = 'ov';
+    ov.innerHTML = h;
+    ov.dataset.k = k;
+    if (same)
+        ov.scrollTop = st;
+    if (calm)
+        return;
+    const box = ov.querySelector('.box');
+    if (!was) {
+        ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+        if (box)
+            box.animate([{ transform: 'translateY(22px) scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: EASE.back });
+    }
+    else if (!same || was.slice(0, 80) !== h.slice(0, 80)) {
+        if (box)
+            box.animate([{ transform: 'scale(.97)', opacity: .5 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: EASE.out });
+    }
+}
 /* ---------- render ---------- */
 const ICON = {
     skip: '<circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="5"/><path d="M11 29L29 11" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
@@ -983,23 +1156,36 @@ function viewer() {
     return -1;
 }
 let SORT = ls.get('ml-sort') || 'color', HELP = false, HIST = false, EMO = false, PREVH = null;
+let LOGTOP = '';
+function renderLog() {
+    const el = $('log');
+    if (!el)
+        return;
+    const changed = setHTML(el, S.log.slice(0, 3).map((m, k) => `<div style="opacity:${1 - k * .3}">${m}</div>`).join(''));
+    if (changed && S.log[0] !== LOGTOP && LOGTOP && !ANIM.reduce) {
+        const f = el.firstElementChild;
+        if (f)
+            f.animate([{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.22,1,.36,1)' });
+    }
+    LOGTOP = S.log[0] || '';
+}
 function render() {
     const snap = animSnap();
     const p = cur(), vi = viewer(), mine = vi === S.turn && S.phase === 'play' && !p.bot;
     sfx();
     const N = S.players.length, hs = S.players.map((q, i) => i).filter(i => !S.players[i].bot), base = NET ? Math.max(0, vi) : hs.length === 1 ? hs[0] : 0;
-    $('seats').innerHTML = S.players.map((q, i) => { const a = (90 + (i - base) * 360 / N) * Math.PI / 180; return `<div class="seat ${i === S.turn && S.phase !== 'over' ? 'on' : ''} ${q.out ? 'out' : ''} ${q.hand.length === 1 && !q.out ? 'one' : ''}" style="--x:${Math.cos(a).toFixed(3)};--y:${Math.sin(a).toFixed(3)};--l:${LIGHTS[i % 8]}" title="${esc(q.name)}${q.bot ? ' (bot)' : ''}"><span class="lamp"></span><span class="nm">${esc(q.name)}</span><span class="n">${q.hand.length}</span>${q.hand.length === 1 && !q.out ? '<span class="tag">¡Última!</span>' : ''}${R.points ? `<span class="tag">${+q.pts || 0}</span>` : q.wins ? `<span class="tag">${'★'.repeat(Math.min(q.wins, 3))}</span>` : ''}</div>`; }).join('');
+    patchKeyed($('seats'), S.players.map((q, i) => { const a = (90 + (i - base) * 360 / N) * Math.PI / 180; return { key: 'p' + i, html: `<div class="seat ${i === S.turn && S.phase !== 'over' ? 'on' : ''} ${q.out ? 'out' : ''} ${q.hand.length === 1 && !q.out ? 'one' : ''}" style="--x:${Math.cos(a).toFixed(3)};--y:${Math.sin(a).toFixed(3)};--l:${LIGHTS[i % 8]}" title="${esc(q.name)}${q.bot ? ' (bot)' : ''}"><span class="lamp"></span><span class="nm">${esc(q.name)}</span><span class="n">${q.hand.length}</span>${q.hand.length === 1 && !q.out ? '<span class="tag">¡Última!</span>' : ''}${R.points ? `<span class="tag">${+q.pts || 0}</span>` : q.wins ? `<span class="tag">${'★'.repeat(Math.min(q.wins, 3))}</span>` : ''}</div>` }; }));
     $('ring').style.setProperty('--cc', `var(--${S.color})`);
     $('arw').className = 'arw' + (S.dir < 0 ? ' ccw' : '');
     $('arw').title = 'Color ' + CN[S.color] + ', sentido ' + (S.dir > 0 ? 'horario' : 'antihorario');
     ['a1', 'a2'].forEach(id => { const e = $(id); e.setAttribute('stroke', `var(--${S.color})`); e.setAttribute('d', S.dir > 0 ? (id === 'a1' ? 'M9.4 32.4A44 44 0 0 1 86 25' : 'M90.6 67.6A44 44 0 0 1 14 75') : (id === 'a1' ? 'M90.6 32.4A44 44 0 0 0 14 25' : 'M9.4 67.6A44 44 0 0 0 86 75')); });
-    $('deck').innerHTML = `<span class="card back"></span><span class="cnt" title="Cartas en el mazo">${R.infinite ? '∞' : S.deck.length}</span>`;
+    setHTML($('deck'), `<span class="card back"></span><span class="cnt" title="Cartas en el mazo">${R.infinite ? '∞' : S.deck.length}</span>`);
     $('deck').disabled = !mine || (S.drew && !S.pending);
     $('deck').classList.toggle('glow', mine && !S.drew && !p.hand.some(canPlay));
-    $('discard').innerHTML = S.pile.slice(-3).map((c, k, a) => cardHTML(c, k === a.length - 1 ? 'top' : '', `tabindex="-1" style="transform:rotate(${(c.id * 37 % 30) - 15}deg)"`)).join('');
-    $('pend').innerHTML = S.pending ? `<span class="pill pend">+${S.pending}</span>` : '';
-    $('log').innerHTML = S.log.slice(0, 3).map((m, k) => `<div style="opacity:${1 - k * .3}">${m}</div>`).join('');
-    let dock = '';
+    patchKeyed($('discard'), S.pile.slice(-3).map((c, k, a) => ({ key: 'c' + c.id, html: cardHTML(c, k === a.length - 1 ? 'top' : '', `tabindex="-1" style="transform:rotate(${(c.id * 37 % 30) - 15}deg)"`) })));
+    setHTML($('pend'), S.pending ? `<span class="pill pend">+${S.pending}</span>` : '');
+    renderLog();
+    let bar = '', emo = '', handItems = [], many = false;
     if (vi >= 0) {
         const me = S.players[vi], ord = c => /^\d$/.test(c.v) ? +c.v : dv(c) ? 20 + dv(c) : isWild(c) ? 200 : 15;
         const hand = me.hand.slice().sort(SORT === 'num' ? (a, b) => ord(a) - ord(b) || (a.c || 'z').localeCompare(b.c || 'z') : (a, b) => (a.c || 'z').localeCompare(b.c || 'z') || ord(a) - ord(b));
@@ -1008,21 +1194,32 @@ function render() {
         const drawLbl = S.pending && mine ? `Robar ${S.pending}` : 'Robar';
         const canChal = mine && R.challenge && S.chal && S.pending === 4 && +S.chal.by !== S.turn;
         const left = me.hand.length;
-        dock = `<div class="bar"><div class="who"><span class="lamp ${mine ? 'lit' : ''}" style="--l:${LIGHTS[vi % 8]}"></span><span class="wn">${esc(me.name)}${me.out ? ' (eliminado)' : ''}</span><span class="left ${left === 1 ? 'hot' : ''}" title="Cartas que te faltan por tirar"><b>${left}</b><small>${left === 1 ? 'carta<br>por tirar' : 'cartas<br>por tirar'}</small></span>${R.points ? `<span class="left"><b>${+me.pts || 0}</b><small>de ${R.points}<br>puntos</small></span>` : ''}</div>${mine && S.deadline ? '<span class="pill" id="clock"></span>' : ''}
+        bar = `<div class="bar"><div class="who"><span class="lamp ${mine ? 'lit' : ''}" style="--l:${LIGHTS[vi % 8]}"></span><span class="wn">${esc(me.name)}${me.out ? ' (eliminado)' : ''}</span><span class="left ${left === 1 ? 'hot' : ''}" title="Cartas que te faltan por tirar"><b>${left}</b><small>${left === 1 ? 'carta<br>por tirar' : 'cartas<br>por tirar'}</small></span>${R.points ? `<span class="left"><b>${+me.pts || 0}</b><small>de ${R.points}<br>puntos</small></span>` : ''}</div>${mine && S.deadline ? '<span class="pill" id="clock"></span>' : ''}
       <button class="btn ${S.pending && mine ? 'warn' : ''}" data-act="draw" data-gp-action="draw" ${mine && (!S.drew || S.pending) ? '' : 'disabled'}>${drawLbl}</button>
       ${canChal ? '<button class="btn hot" data-act="chal">Desafiar</button>' : ''}
       <button class="btn" data-act="pass" data-gp-action="pass" ${mine && S.drew && !S.pending ? '' : 'disabled'}>Pasar</button>
-      ${R.last ? `<button class="btn ${me.said ? 'hot' : ''}" data-act="last" data-gp-action="uno" ${mine && me.hand.length === 2 ? '' : 'disabled'}>¡Última!</button>` : ''}
+      ${R.last ? `<button class="btn ${me.said || (S.catchable && S.catchable.who === vi) ? 'hot' : ''}" data-act="last" data-gp-action="uno" ${(mine && me.hand.length === 2) || (S.catchable && S.catchable.who === vi) ? '' : 'disabled'}>¡Última!</button>` : ''}
+      ${S.catchable && S.catchable.who !== vi && S.players[S.catchable.who] ? `<button class="btn catch" data-act="catch">¡Atrapar a ${esc(S.players[S.catchable.who].name)}!</button>` : ''}
       <button class="btn ico" data-act="emo" title="Frases" aria-label="Frases" aria-expanded="${EMO}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button>
-      <button class="btn ico" data-act="sort" title="Ordenar por ${SORT === 'num' ? 'color' : 'número'}" aria-label="Cambiar orden">${SORT === 'num' ? '123' : '●●'}</button></div>
-      ${EMO ? `<div class="emo">${PHRASES.map((t, i) => `<button class="btn" data-act="say" data-i="${i}">${t}</button>`).join('')}</div>` : ''}
-      <div class="hand ${hand.length > 14 ? 'many' : ''}">${hand.map(c => cardHTML(c, (mine ? (canPlay(c) ? 'ok' : 'no') : '') + (fresh && !fresh.has(c.id) ? ' new' : ''), (mine ? `data-play="${c.id}" data-gp-card` : 'tabindex="-1"') + ` data-cid="${c.id}"`)).join('')}</div>`;
+      <button class="btn ico" data-act="sort" title="Ordenar por ${SORT === 'num' ? 'color' : 'número'}" aria-label="Cambiar orden">${SORT === 'num' ? '123' : '●●'}</button></div>`;
+        emo = EMO ? `<div class="emo">${PHRASES.map((t, i) => `<button class="btn" data-act="say" data-i="${i}">${t}</button>`).join('')}</div>` : '';
+        many = hand.length > 14;
+        handItems = hand.map(c => {
+            const jump = !mine && canJump(vi, c), ok = mine ? canPlay(c) : jump;
+            return { key: 'h' + c.id, html: cardHTML(c, (mine || jump ? (ok ? 'ok' : 'no') : '') + (jump ? ' jump' : '') + (fresh && !fresh.has(c.id) ? ' new' : ''), (ok || mine ? `data-play="${c.id}" data-gp-card` : 'tabindex="-1"') + ` data-cid="${c.id}"`) };
+        });
     }
     else {
         PREVH = null;
-        dock = '<div style="min-height:120px"></div>';
+        bar = '<div style="min-height:120px"></div>';
     }
-    $('dock').innerHTML = dock;
+    const dk = $('dock');
+    if (!$('dbar'))
+        dk.innerHTML = '<div id="dbar"></div><div id="demo"></div><div id="dhand" class="hand"></div>';
+    setHTML($('dbar'), bar);
+    setHTML($('demo'), emo);
+    $('dhand').className = 'hand' + (many ? ' many' : '');
+    patchKeyed($('dhand'), handItems);
     renderOv();
     animAfter(snap);
     statTrack();
@@ -1097,12 +1294,7 @@ function renderOv() {
         h = helpHTML();
     if (draft)
         h = setupHTML();
-    const ov = $('ov'), st = ov.scrollTop, same = ov.dataset.k === (draft ? 'setup' : HELP ? 'help' : '');
-    ov.className = h ? 'ov' : '';
-    ov.innerHTML = h;
-    ov.dataset.k = draft ? 'setup' : HELP ? 'help' : '';
-    if (same)
-        ov.scrollTop = st;
+    showOverlay(h, draft ? 'setup' : HELP ? 'help' : HIST ? 'hist' : '');
 }
 function setupHTML() {
     const r = draft.R, seg = (k, opts) => `<div class="seg" role="group">${opts.map(([v, t]) => `<button class="${r[k] === v ? 'on' : ''}" data-act="seg" data-k="${k}" data-v="${v}" aria-pressed="${r[k] === v}">${t}</button>`).join('')}</div>`;
@@ -1130,7 +1322,7 @@ function readDraft() {
         draft.R[el.dataset.num] = v; });
     draft.R = normalize(draft.R);
 }
-const GAME_ACTS = new Set(['play', 'draw', 'pass', 'last', 'color', 'swap', 'pull', 'rrok', 'chal', 'copy', 'spyp', 'peekok']);
+const GAME_ACTS = new Set(['play', 'draw', 'pass', 'last', 'color', 'swap', 'pull', 'rrok', 'chal', 'copy', 'spyp', 'peekok', 'catch']);
 const UI_ACTS = new Set(['snd', 'mus', 'help', 'helpx', 'sort', 'hist', 'histx', 'emo']);
 document.addEventListener('click', e => {
     const b = e.target.closest('[data-act],[data-play]');
@@ -1168,7 +1360,8 @@ document.addEventListener('click', e => {
         act(d, viewer());
         return;
     }
-    act(d, null, b);
+    const vi = viewer();
+    act(d, (a === 'play' && vi >= 0 && vi !== S.turn) || a === 'catch' ? vi : null, b);
 });
 function ui(a) {
     if (a === 'snd') {
@@ -1222,6 +1415,24 @@ function syncBtns() { const a = $('bsnd'), b = $('bmus'); if (a)
     b.setAttribute('aria-pressed', String(SND.music)); }
 function act(d, who, b) {
     const a = d.a, human = !cur().bot, turnOk = who == null || who === S.turn;
+    if (a === 'catch') {
+        if (who != null && who >= 0)
+            catchLast(who);
+        return;
+    }
+    if (a === 'last' && S.catchable && (who == null || who === S.catchable.who) && (who != null || S.catchable.who === S.turn || S.catchable.who === viewer())) {
+        const k = S.catchable;
+        S.catchable = null;
+        S.players[k.who].said = false;
+        log(`<b>${esc(S.players[k.who].name)}</b> gritó ¡Última! a tiempo.`);
+        FX.last();
+        render();
+        return;
+    }
+    if (a === 'play' && who != null && who !== S.turn) {
+        jumpIn(who, d.id);
+        return;
+    }
     if (GAME_ACTS.has(a) && a !== 'pull' && a !== 'rrok' && !turnOk)
         return;
     if (a === 'play') {
@@ -1808,8 +2019,11 @@ function netGuestData(m) {
         NET.me = typeof m.me === 'number' && m.me >= 0 ? m.me : null;
         NET.playing = true;
         NET.got = true;
+        const off = Date.now() - (+m.at || Date.now());
         if (S.deadline)
-            S.deadline += Date.now() - (+m.at || Date.now());
+            S.deadline += off;
+        if (S.catchable)
+            S.catchable.until += off;
         if (first && ONL)
             ONL.open = false;
         draft = null;
@@ -1836,6 +2050,8 @@ function netClean(s) {
     s.matchOver = !!s.matchOver;
     s.players.forEach(p => p.pts = +p.pts || 0);
     s.chal = s.chal && typeof s.chal === 'object' ? { by: +s.chal.by || 0, could: false } : null;
+    s.lastBy = +s.lastBy || 0;
+    s.catchable = s.catchable && typeof s.catchable === 'object' ? { who: +s.catchable.who || 0, until: +s.catchable.until || 0 } : null;
     s.peek = s.peek && typeof s.peek === 'object' ? { by: +s.peek.by || 0, target: +s.peek.target || 0, cards: Array.isArray(s.peek.cards) ? s.peek.cards.map(card) : null } : null;
     if (!['play', 'cover', 'color', 'swap', 'roulette', 'wait', 'over', 'spy', 'peek', 'copy'].includes(s.phase))
         s.phase = 'wait';
@@ -2480,7 +2696,7 @@ function animAfter(snap) {
         // carta tirada: vuela con arco y estela hasta el descarte
         if (now.top !== p.top && t) {
             const el = document.querySelector('#discard .top'), mine = !!snap.hand[now.top];
-            const from = snap.hand[now.top] || snap.seats[p.turn];
+            const from = snap.hand[now.top] || snap.seats[S.lastBy != null ? S.lastBy : p.turn];
             flyFrom(el, from, { d: mine ? 420 : 560, r0: mine ? 8 : -35, s0: mine ? 1 : .55, trail: inkOf(t.c), land: inkOf(t.c) });
             FX.whoosh(.3);
             const r = el && el.getBoundingClientRect();
@@ -2538,8 +2754,14 @@ function animAfter(snap) {
                 dn.push(i); });
             if (up.length && dn.length) {
                 FX.swoosh();
-                dn.forEach((a, k) => { const b = up[k % up.length]; for (let j = 0; j < 3; j++)
-                    ghost(back, seatR(a), seatR(b), { delay: j * 90, d: 640, r0: 0, s1: .7 }); });
+                const handR = $('dhand') && $('dhand').getBoundingClientRect(), src = (i) => i === vi && handR && handR.width ? handR : seatR(i);
+                dn.forEach((a, k) => { const b = up[k % up.length]; if (b === vi)
+                    return; for (let j = 0; j < 3; j++)
+                    ghost(back, src(a), seatR(b), { delay: j * 90, d: 640, r0: 0, s1: .7 }); });
+                if (up.includes(vi)) {
+                    const from = dn.find(a => a !== vi);
+                    document.querySelectorAll('#dhand .card.new').forEach((el, k) => flyFrom(el, seatR(from), { delay: 120 + k * 55, d: 560, r0: -15, s0: .5, lift: 60 }));
+                }
             }
         }
         now.lens.forEach((n, i) => { if (n !== p.lens[i] && seats[i])

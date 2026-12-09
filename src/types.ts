@@ -9,7 +9,7 @@ interface GameState{
   gid:number;players:Player[];deck:Card[];pile:Card[];color:Color;dir:1|-1;turn:number;
   pending:number;pendMin:number;drew:boolean;phase:Phase;winner:number|null;wait:Card|null;rr:Roulette|null;log:string[];
   chal:{by:number;could:boolean}|null;peek:{by:number;target:number;cards?:Card[]|null}|null;
-  catchable:{who:number;until:number}|null;
+  catchable:{who:number;until:number}|null;lastBy?:number;
   gain:number;matchOver:boolean;tpl:Card[]|null;bag?:{c:Color|null;v:string}[]|null;deadline:number;
 }
 interface Rules{
