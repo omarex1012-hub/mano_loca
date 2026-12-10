@@ -60,8 +60,8 @@ h1 span{color:var(--gold)}
 .hand.many .card{margin:0 calc(var(--cw)*-.3) 6px}
 .card{position:relative;width:var(--cw);aspect-ratio:5/7.4;border-radius:calc(var(--cw)*.12);border:calc(var(--cw)*.065) solid #fff;background:linear-gradient(160deg,#ffffff2e 0 22%,#ffffff00 40%),var(--c);color:#fff;display:grid;place-items:center;font:400 calc(var(--cw)*.36)/1 "Lilita One",sans-serif;box-shadow:0 2px 0 #0005,0 8px 16px -4px #000a;padding:0;transition:transform .18s cubic-bezier(.2,1.3,.5,1),box-shadow .18s,filter .2s;user-select:none;overflow:hidden;isolation:isolate}
 .card::after{content:"";position:absolute;inset:0;border-radius:calc(var(--cw)*.06);box-shadow:inset 0 0 0 1px #0002;pointer-events:none;z-index:2}
-.card .plate{position:relative;width:74%;aspect-ratio:1;border-radius:26%;background:#fff;transform:rotate(45deg) scale(.92,1.08);display:grid;place-items:center;box-shadow:0 0 0 calc(var(--cw)*.018) #0003}
-.card .pi{transform:scale(1.087,.926) rotate(-45deg);display:grid;place-items:center;width:100%;height:100%;color:var(--c)}
+.card .plate{position:relative;width:74%;aspect-ratio:1;border-radius:26%;background:#fff;transform:rotate(45deg);display:grid;place-items:center;box-shadow:0 0 0 calc(var(--cw)*.018) #0003}
+.card .pi{transform:rotate(-45deg);display:grid;place-items:center;width:100%;height:100%;color:var(--c)}
 .card .num{font-size:calc(var(--cw)*.66);line-height:1;color:var(--c);-webkit-text-stroke:calc(var(--cw)*.03) #111;paint-order:stroke fill;text-shadow:calc(var(--cw)*.035) calc(var(--cw)*.035) 0 #111}
 .card .num.ul{text-decoration:underline;text-decoration-thickness:calc(var(--cw)*.04);text-underline-offset:calc(var(--cw)*.04)}
 .card .num.pl{font-size:calc(var(--cw)*.3);letter-spacing:-.04em}
@@ -85,9 +85,9 @@ h1 span{color:var(--gold)}
 .r-epic::before,.r-leg::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff55 48%,transparent 60%);background-size:260% 100%;z-index:4;pointer-events:none;animation:holo 3.2s linear infinite}
 @keyframes holo{from{background-position:130% 0}to{background-position:-130% 0}}
 .r-leg{box-shadow:0 0 0 2px #ff3b3b,0 0 18px #ff3b3b88,0 8px 16px -4px #000a}
-.back{--c:#111;background:radial-gradient(circle at 50% 50%,#ffffff14 0 40%,transparent 41%),#151018}
-.back::before{content:"";position:absolute;inset:18% 16%;border-radius:28%;background:linear-gradient(135deg,var(--r) 0 50%,#c21f2a 50%);transform:rotate(45deg) scale(.8,1.05);box-shadow:0 0 0 calc(var(--cw)*.03) #fff}
-.back::after{content:"MANO LOCA";position:relative;inset:auto;border:0;box-shadow:none;color:var(--y);font-size:.42em;line-height:.9;text-align:center;width:3.2em;transform:rotate(-20deg);z-index:3;-webkit-text-stroke:calc(var(--cw)*.018) #111;paint-order:stroke fill;text-shadow:1px 2px 0 #111}
+.back{--c:#1a0f2a;background:radial-gradient(circle at 50% 50%,#ffd16633 0 18%,transparent 19%),repeating-linear-gradient(135deg,#2f1b4d 0 7px,#1d1030 0 14px)}
+.back::before{content:"";position:absolute;inset:30% 22%;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px #1d1030,0 0 0 5px var(--gold)}
+.back::after{content:"ML";position:relative;inset:auto;border:0;box-shadow:none;color:#2a1606;font-size:.5em;z-index:3}
 .hand .card.ok{transform:translateY(-14px);box-shadow:0 0 0 3px var(--gold),0 0 20px #ffd16688,0 12px 18px #0008}
 .hand .card.ok:hover{transform:translateY(-26px) rotate(-2deg) scale(1.04)}
 .hand .card.no{filter:saturate(.35) brightness(.55)}
