@@ -52,14 +52,22 @@ func _ready() -> void:
 			Game.S.winner = 0
 			Game.begin()
 			await _wait(1.5)
-		"many":
+		"many", "all", "scroll":
 			Game.unsched()
 			Game.S.turn = 0
-			Game.draw_for(0, 14)
+			Game.R.mercyMax = 0
+			Game.draw_for(0, 34)
 			Game.S.phase = "play"
 			Game.render()
 			await _wait(1.5)
 	print("SIG=", main.ov.sig.left(60), " visible=", main.ov.visible, " box=", main.ov.box.size, " content=", main.ov.content.size, " min=", main.ov.content.get_combined_minimum_size(), " mod=", main.ov.modulate.a)
+	if scene == "all":
+		main.all_open = true
+		main.ov.refresh()
+		await _wait(0.8)
+	if scene == "scroll":
+		main._set_scroll(400)
+		await _wait(0.5)
 	get_viewport().get_texture().get_image().save_png(out)
 	get_tree().quit()
 

@@ -55,6 +55,12 @@ var _pad_mode := false
 var _drag := {}
 var _press := {}
 var _title := ""
+var all_open := false
+var hand_scroll := 0.0
+var hand_scroll_max := 0.0
+var _scroll_instant := false
+var arrow_l: Button
+var arrow_r: Button
 
 func _ready() -> void:
 	theme = UITheme.make()
@@ -222,6 +228,15 @@ func _build_dock() -> void:
 	hand_box = Control.new()
 	hand_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dock.add_child(hand_box)
+	arrow_l = _button("‹", func(): _set_scroll(hand_scroll - vsize().x * 0.6))
+	arrow_r = _button("›", func(): _set_scroll(hand_scroll + vsize().x * 0.6))
+	for b in [arrow_l, arrow_r]:
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override("font_size", 34)
+		b.custom_minimum_size = Vector2(40, 70)
+		b.z_index = 5
+		b.visible = false
+		dock.add_child(b)
 
 func _build_tip() -> void:
 	tip = PanelContainer.new()
@@ -560,6 +575,8 @@ func _render_bar(S, vi: int, mine: bool) -> void:
 			items.append(["btn", "last", "¡Última!", (mine and me.hand.size() == 2) or catch_me, "HotButton" if me.said or catch_me else ""])
 		if S.catchable != null and S.catchable.who != vi and S.catchable.who < S.players.size():
 			items.append(["btn", "catch", "¡Atrapar a %s!" % S.players[S.catchable.who].name, true, "CatchButton"])
+		if left > 12:
+			items.append(["btn", "all", "Ver todas (%d)" % left, true, "HotButton" if mine else ""])
 		items.append(["btn", "emo", "Frases", true, "OnButton" if emo_open else ""])
 		items.append(["btn", "sort", "Ordenar: " + ("número" if sort_mode == "num" else "color"), true, ""])
 	var sig := str(items)
@@ -633,6 +650,14 @@ func _render_hand(S, vi: int, mine: bool, hand: Array, snap: Dictionary) -> void
 	var cw := card_w * (0.82 if rows == 2 else 1.0)
 	var chh := cw * 1.5
 	var per_row := ceili(n / float(rows)) if n else 0
+	var avail := V.x - 24
+	# con muchas cartas no se aprietan de más: la mano se desliza de lado
+	var step := 0.0
+	if per_row > 1:
+		step = clampf((avail - cw) / (per_row - 1), cw * 0.46, cw * 0.86)
+	var row_w := step * (maxi(per_row, 1) - 1) + cw
+	hand_scroll_max = maxf(0.0, row_w - avail)
+	hand_scroll = clampf(hand_scroll, 0.0, hand_scroll_max)
 	var keep := {}
 	var deck_local := deck_view.global_position - hand_box.global_position
 	var order := 0
@@ -644,10 +669,9 @@ func _render_hand(S, vi: int, mine: bool, hand: Array, snap: Dictionary) -> void
 		var row := k / per_row if per_row else 0
 		var col := k - row * per_row
 		var in_row := mini(per_row, n - row * per_row)
-		var avail := V.x - 24
-		var step := minf(cw * 0.86, (avail - cw) / maxf(1, in_row - 1)) if in_row > 1 else 0.0
 		var total := step * (in_row - 1) + cw
-		var target := Vector2((V.x - total) / 2.0 + col * step, cw * 0.22 + row * chh * 0.55)
+		var x0 := 12.0 - hand_scroll if hand_scroll_max > 0 else (V.x - total) / 2.0
+		var target := Vector2(x0 + col * step, cw * 0.22 + row * chh * 0.55)
 		var jump: bool = not mine and Game.can_jump(vi, c)
 		var ok: bool = Game.can_play(c) if mine else jump
 		var cv: CardView = hand_nodes.get(id)
@@ -659,7 +683,9 @@ func _render_hand(S, vi: int, mine: bool, hand: Array, snap: Dictionary) -> void
 			cv.gui_input.connect(_card_input.bind(cv))
 			cv.mouse_entered.connect(func(): if not _drag.get("on", false): show_tip(cv))
 			cv.mouse_exited.connect(func(): if tip_card == cv and not _press.get("tip", false): hide_tip())
-			cv.focus_entered.connect(func(): show_tip(cv))
+			cv.focus_entered.connect(func():
+				_ensure_visible(cv)
+				show_tip(cv))
 			cv.focus_exited.connect(func(): if tip_card == cv: hide_tip())
 			hand_box.add_child(cv)
 			hand_nodes[id] = cv
@@ -682,7 +708,7 @@ func _render_hand(S, vi: int, mine: bool, hand: Array, snap: Dictionary) -> void
 			order += 1
 			tw.tween_property(cv, "position", target, 0.38).set_delay(delay)
 			tw.tween_property(cv, "scale", Vector2.ONE, 0.38).set_delay(delay)
-		elif fresh:
+		elif fresh or _scroll_instant:
 			cv.position = target
 		elif cv.position.distance_to(target) > 1:
 			var tw := cv.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -698,8 +724,32 @@ func _render_hand(S, vi: int, mine: bool, hand: Array, snap: Dictionary) -> void
 				_played_from_hand[id] = Rect2(cv.global_position, cv.size * cv.scale)
 			cv.queue_free()
 	_link_hand_focus(hand)
+	var ay := hand_box.position.y + cw * 0.22 + (chh * (1.0 + (rows - 1) * 0.55) - 70) / 2.0
+	arrow_l.visible = hand_scroll > 1
+	arrow_r.visible = hand_scroll < hand_scroll_max - 1
+	arrow_l.position = Vector2(4, ay)
+	arrow_r.position = Vector2(V.x - 44, ay)
 	if _pad_mode and mine and not ov.is_open() and (get_viewport().gui_get_focus_owner() == null):
 		_refocus_hand.call_deferred()
+
+func _set_scroll(v: float) -> void:
+	var nv := clampf(v, 0.0, hand_scroll_max)
+	if absf(nv - hand_scroll) < 0.5:
+		return
+	hand_scroll = nv
+	_scroll_instant = true
+	render()
+	_scroll_instant = false
+
+func _ensure_visible(cv: CardView) -> void:
+	if hand_scroll_max <= 0 or not is_instance_valid(cv):
+		return
+	var x := cv.position.x
+	var V := vsize()
+	if x < 12:
+		_set_scroll(hand_scroll + x - 12)
+	elif x + cv.size.x > V.x - 12:
+		_set_scroll(hand_scroll + (x + cv.size.x) - (V.x - 12))
 
 func _ordered_hand_nodes() -> Array:
 	var a := hand_nodes.values()
@@ -760,12 +810,25 @@ func _card_input(e: InputEvent, cv: CardView) -> void:
 					Game.ui_act({"a": "play", "id": int(cv.card.id), "c": "", "j": 0, "v": ""})
 				render()
 				return
+			if _press.get("scroll") != null:
+				_press = {"eat": true}
+				return
 			if _press.get("tip", false):
 				_press = {"eat": true}
 				get_tree().create_timer(1.6).timeout.connect(hide_tip)
 				return
 			_press = {}
 	elif e is InputEventMouseMotion and _press.get("cv") == cv and (e.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		var dv: Vector2 = e.global_position - _press.pos
+		if _press.get("scroll") != null:
+			_set_scroll(_press.scroll - dv.x)
+			return
+		if not _drag.get("on", false) and hand_scroll_max > 0 and dv.length() > 14 and absf(dv.x) > absf(dv.y):
+			_press.scroll = hand_scroll + dv.x
+			_press.eat = true
+			hide_tip()
+			_set_scroll(_press.scroll - dv.x)
+			return
 		if not _drag.get("on", false) and e.global_position.distance_to(_press.pos) > 14 and cv.state == "ok":
 			_drag = {"on": true, "cv": cv, "grab": e.global_position - cv.global_position}
 			hide_tip()
@@ -1001,6 +1064,9 @@ func act(a: String) -> void:
 		"emo":
 			emo_open = not emo_open
 			render()
+		"all":
+			all_open = true
+			ov.refresh()
 		"sort":
 			sort_mode = "color" if sort_mode == "num" else "num"
 			Store.set_v("ml-sort", sort_mode)
@@ -1091,6 +1157,15 @@ func _input(e: InputEvent) -> void:
 		_pad_mode = false
 	if e is InputEventJoypadButton and e.pressed:
 		_joy(e.button_index)
+	if e is InputEventMouseButton and e.pressed and hand_scroll_max > 0 and not ov.is_open() and Rect2(hand_box.global_position, hand_box.size).has_point(e.global_position):
+		var d := 0.0
+		if e.button_index in [MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_RIGHT]:
+			d = card_w * 1.5
+		elif e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_LEFT]:
+			d = -card_w * 1.5
+		if d != 0.0:
+			_set_scroll(hand_scroll + d)
+			get_viewport().set_input_as_handled()
 
 func _joy(btn: int) -> void:
 	var S = Game.S
@@ -1144,6 +1219,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		act("last")
 	elif k == KEY_O:
 		act("sort")
+	elif k == KEY_V:
+		act("all")
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_SIZE_CHANGED:

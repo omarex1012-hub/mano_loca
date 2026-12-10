@@ -92,7 +92,10 @@ func build_deck() -> Array:
 	var multi := [["plus4", "+4", 4], ["plus6", "+6", 2], ["plus10", "+10", 1], ["plus99", "+99", 1], ["trade", "trade", 2], ["gift", "gift", 2], ["shield", "shield", 2], ["rr", "rr", 2], ["spy", "spy", 1], ["copy", "copy", 1]]
 	for e in multi:
 		if _on(e[0]):
-			var cnt: int = (2 if m > 1 else 1) if e[0] == "plus99" else maxi(1, roundi(e[2] * m))
+			var cnt: int = maxi(1, roundi(e[2] * m))
+			if e[0] == "plus99":
+				# la bomba es rarísima: muchos mazos no traen ninguna
+				cnt = 1 if randf() < {"rara": 0.15, "normal": 0.25, "mucha": 0.4}.get(R.rarity, 0.25) else 0
 			for j in cnt:
 				_add(d, "", e[1])
 	var colr := [["all", "all", 4, true], ["dis", "dis", 4, true], ["plus4", "+4", 4, false], ["plus6", "+6", 4, false], ["plus10", "+10", 2, false], ["trade", "trade", 4, false], ["gift", "gift", 4, false], ["shield", "shield", 4, false], ["rr", "rr", 4, false], ["spy", "spy", 4, false]]
@@ -237,6 +240,9 @@ func take_card():
 				S.bag.append({"c": t.c, "v": t.v})
 			S.bag.shuffle()
 		var t = S.bag.pop_back()
+		if t.v == "+99" and randf() < 0.75 and S.bag.size() > 0:
+			S.bag.push_front(t)
+			t = S.bag.pop_back()
 		return {"id": next_uid(), "c": t.c, "v": t.v}
 	if S.deck.is_empty():
 		var t = S.pile.pop_back()

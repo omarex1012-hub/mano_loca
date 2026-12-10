@@ -61,6 +61,8 @@ func _which() -> Array:
 					r = ["rr" + str([S.rr.get("ch"), S.rr.get("done"), S.rr.get("shooter"), S.rr.mode, S.rr.get("msg")]), _b_roulette]
 			"over":
 				r = ["over%d:%d" % [S.gid, S.winner], _b_over]
+	if m.all_open and r[0] == "" and S != null and Game.viewer() >= 0:
+		r = ["all" + _all_sig(), _b_all]
 	if m.hist_open:
 		r = ["hist%d" % (S.log.size() if S else 0), _b_hist]
 	if Net.onl.open:
@@ -71,6 +73,14 @@ func _which() -> Array:
 	if m.draft != null:
 		r = ["setup" + _draft_sig(), _b_setup]
 	return r
+
+func _all_sig() -> String:
+	var S = Game.S
+	var vi := Game.viewer()
+	var a := []
+	for c in S.players[vi].hand:
+		a.append([c.id, Game.can_play(c) if vi == S.turn and S.phase == "play" else Game.can_jump(vi, c)])
+	return str([a, m.sort_mode, S.turn])
 
 func _hands_sig() -> String:
 	var a := []
@@ -190,6 +200,8 @@ func close_top() -> bool:
 		m.draft = null
 	elif m.help_open:
 		m.help_open = false
+	elif m.all_open:
+		m.all_open = false
 	elif Net.onl.open and Net.role != "" and Net.onl.view == "lobby" and Net.playing:
 		Net.onl.open = false
 	elif Net.onl.open and Net.role == "" and Game.S != null:
@@ -419,6 +431,36 @@ func _b_over() -> void:
 		_btn(r, "Siguiente ronda" if pts and not fin else "Revancha", m.again, "HotButton")
 		_btn(r, "Cambiar mesa y reglas", m.open_setup)
 
+func _b_all() -> void:
+	var S = Game.S
+	var vi := Game.viewer()
+	var mine: bool = vi == S.turn and S.phase == "play" and not S.players[vi].bot
+	var hand: Array = S.players[vi].hand.duplicate()
+	hand.sort_custom(m._sorter())
+	_title("Tus cartas (%d)" % hand.size())
+	_text("Toca una carta para tirarla." if mine else "Todavía no es tu turno; aquí puedes revisar tu mano.", null, true, true)
+	var V: Vector2 = m.vsize()
+	var cw := clampf((minf(V.x - 16, 560.0) - 60) / 6.0 - 8, 48, 78)
+	var g := _row()
+	for c in hand:
+		var cv := CardView.new(c)
+		cv.make_interactive()
+		cv.custom_minimum_size = Vector2(cw, cw * 1.5)
+		var jump: bool = not mine and Game.can_jump(vi, c)
+		var ok: bool = Game.can_play(c) if mine else jump
+		cv.set_state(("ok" if ok else "no") if mine or jump else "", jump)
+		cv.tooltip_text = ML.label(c) + ": " + ML.desc(c, Game.R)
+		var id := int(c.id)
+		cv.pressed.connect(func():
+			if not ok:
+				return
+			m.all_open = false
+			_act({"a": "play", "id": id}))
+		g.add_child(cv)
+	_btn(_row(), "Cerrar", func():
+		m.all_open = false
+		refresh(), "HotButton")
+
 func _b_hist() -> void:
 	_title("Historial")
 	var S = Game.S
@@ -431,7 +473,7 @@ func _b_hist() -> void:
 func _b_help() -> void:
 	_title("Las cartas")
 	_text("Las cartas multicolor se tiran sobre cualquier carta. Las de color, solo sobre su color o sobre una carta igual. Las que tienen un rombo brillante son raras. Pasa el mouse sobre una carta, o déjala presionada en el teléfono, para ver qué hace.", null, false)
-	_text("Puedes arrastrar una carta hasta la pila para tirarla. Con teclado: [b]1[/b] a [b]9[/b] tiran la carta jugable de ese lugar, [b]R[/b] roba, [b]P[/b] pasa, [b]U[/b] grita ¡Última! y [b]O[/b] ordena tu mano. Con mando: A tira, X roba o pasa, Y grita ¡Última!, B cierra y Start abre las reglas.", null, false)
+	_text("Puedes arrastrar una carta hasta la pila para tirarla. Con teclado: [b]1[/b] a [b]9[/b] tiran la carta jugable de ese lugar, [b]R[/b] roba, [b]P[/b] pasa, [b]U[/b] grita ¡Última! y [b]O[/b] ordena tu mano y [b]V[/b] muestra todas tus cartas. Con muchas cartas, desliza la mano de lado (o usa la rueda del mouse). Con mando: A tira, X roba o pasa, Y grita ¡Última!, B cierra y Start abre las reglas.", null, false)
 	var R := Game.R
 	var show := [[{"c": "r", "v": "7"}, "Número", "Tíralo sobre su mismo color o sobre el mismo número. Con la regla del 7 cambias tu mano y con la del 0 todos la pasan."],
 		[{"c": "g", "v": "skip"}, "Salto", "El siguiente pierde el turno."], [{"c": "b", "v": "rev"}, "Reversa", "Cambia el sentido del juego."]]
