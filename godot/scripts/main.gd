@@ -279,7 +279,7 @@ func _layout(n_hand: int) -> void:
 	dock.size = Vector2(V.x, dock_h)
 	hand_box.position = Vector2(0, bar_h + emo_h + 4)
 	hand_box.size = Vector2(V.x, hand_h)
-	var log_h := 44.0
+	var log_h := 64.0
 	var top := maxf(HEADER_H, header_panel.size.y) + 18
 	var tr := Rect2(0, top, V.x, V.y - top - dock_h - log_h)
 	table.position = tr.position
