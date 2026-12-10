@@ -1,8 +1,8 @@
 # Mano Loca en Godot
 
-Versión del juego hecha en Godot 4.7 (GDScript). Convive con la versión HTML de la raíz del repo
-mientras llega a la par; la exportación web vive en `../juego/` y se sirve en
-https://omarex1012-hub.github.io/mano_loca/juego/
+Versión principal del juego, hecha en Godot 4.7 (GDScript). La exportación web es el `index.html`
+(y sus `index.*`) de la raíz del repo, que se sirve en https://omarex1012-hub.github.io/mano_loca/
+La versión HTML anterior quedó en `/clasico/`.
 
 ## Qué hay
 
@@ -18,7 +18,7 @@ https://omarex1012-hub.github.io/mano_loca/juego/
 ## Exportar a la web
 
 ```
-godot --headless --export-release "Web" ../juego/index.html
+godot --headless --export-release "Web" ../index.html
 ```
 
 Hace falta tener las plantillas de exportación de Godot 4.7. La exportación es de un solo hilo,

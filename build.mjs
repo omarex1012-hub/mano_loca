@@ -11,5 +11,5 @@ const html=readFileSync('src/index.html','utf8')
   .replace('<!--STYLE-->',()=>`<style>\n${css}</style>`)
   .replace('<!--SCRIPT-->',()=>`<script>\n/* Generado desde src/*.ts con build.mjs. No editar a mano. */\n(()=>{\n${game}\n})();\n</script>\n<script>\n${pad}\n</script>`);
 mkdirSync('build',{recursive:true});
-writeFileSync('index.html',html);
-console.log('index.html',html.length,'bytes');
+writeFileSync('clasico/index.html',html);
+console.log('clasico/index.html',html.length,'bytes');
