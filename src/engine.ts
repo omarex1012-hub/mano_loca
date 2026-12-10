@@ -1,5 +1,5 @@
 const COL=['r','y','g','b'];
-const CN={r:'Coral',y:'Oro',g:'Menta',b:'Violeta'};
+const CN={r:'Rojo',y:'Amarillo',g:'Verde',b:'Azul'};
 const LIGHTS=['#ff4d6d','#3fd0ff','#b6ff3b','#ffb23f','#c77dff','#3dffb5','#ff7ae6','#fff04d'];
 const CARD_KEYS=[
   ['w','Comodín','Multicolor: solo cambia el color'],
@@ -14,7 +14,7 @@ const CARD_KEYS=[
   ['gift','Lluvia','Todos los demás roban 2'],
   ['shield','Escudo','Anula cualquier castigo'],
   ['rr','Ruleta rusa','Revólver o ruleta de color'],
-  ['spy','Espía','Ves las cartas de un rival'],
+  ['spy','Espía','Todos ven las cartas de un rival'],
   ['copy','Copia','Se vuelve la carta que quieras, menos el +99']
 ];
 const ALLCARDS=()=>Object.fromEntries(CARD_KEYS.map(k=>[k[0],true]));
@@ -232,7 +232,7 @@ function after(c){
   }
   else if(v==='0'&&R.r0){rotate();advance(1)}
   else if(v==='spy'&&alive().length>1){
-    if(cur().bot){const o=alive().filter(q=>q!==cur()).sort((a,b)=>a.hand.length-b.hand.length)[0];log(`<b>${esc(cur().name)}</b> espía las cartas de <b>${esc(o.name)}</b>.`);advance(1)}
+    if(cur().bot){const o=alive().filter(q=>q!==cur()).sort((a,b)=>a.hand.length-b.hand.length)[0];S.peek={by:S.turn,target:S.players.indexOf(o)};S.phase='peek';log(`<b>${esc(cur().name)}</b> muestra a todos las cartas de <b>${esc(o.name)}</b>.`);render();sched(()=>{if(S.phase==='peek'){S.peek=null;S.phase='play';advance(1)}},3200)}
     else{S.phase='spy';render()}
   }
   else if(v==='rr')roulette();

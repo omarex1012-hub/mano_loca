@@ -136,7 +136,7 @@ function netView(id){
   const me=S.players.findIndex(p=>p.peer===id);
   const s=Object.assign({},S,{tpl:null,bag:null,deck:new Array(S.deck.length).fill(0)});
   s.players=S.players.map((p,i)=>Object.assign({},p,{peer:null,cid:null,hand:i===me?p.hand:new Array(p.hand.length).fill(0)}));
-  s.peek=S.peek?{by:S.peek.by,target:S.peek.target,cards:S.peek.by===me&&me>=0?S.players[S.peek.target].hand:null}:null;
+  s.peek=S.peek?{by:S.peek.by,target:S.peek.target,cards:S.players[S.peek.target].hand}:null;
   s.rr=S.rr?Object.assign({},S.rr):null;if(s.rr&&s.rr.mode==='gun'&&!s.rr.done)s.rr.bullet=-1;
   s.chal=S.chal?{by:S.chal.by}:null;
   return {t:'state',S:s,R,me,at:Date.now()};

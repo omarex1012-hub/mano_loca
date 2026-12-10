@@ -16,7 +16,7 @@ const CORNER={skip:'⊘',rev:'⇄',w:'★',all:'⊗',dis:'≡',trade:'⇆',gift:
 const DESC={skip:'El siguiente jugador pierde su turno.',rev:'Cambia el sentido del juego. Con 2 jugadores, vuelves a tirar.',w:'Cambia el color al que tú quieras.',
   '+2':'El siguiente roba 2 cartas, a menos que responda con otro castigo.','+4':'El siguiente roba 4. Si es multicolor, eliges el color.','+6':'El siguiente roba 6.','+10':'El siguiente roba 10.','+99':'La bomba: el siguiente roba 99 cartas.',
   all:'Saltas a todos y vuelves a tirar tú.',dis:'Tiras también todas tus cartas de ese color.',trade:'Cambias tu mano completa con quien elijas.',gift:'Todos los demás roban 2 cartas.',
-  shield:'Anula cualquier castigo que te llegue.',rr:'Ruleta rusa: se juega el revólver o la ruleta de color.',spy:'Eliges a un rival y ves todas sus cartas. Solo tú las ves.',copy:'Se vuelve la carta que quieras, en el color que quieras. Todas menos el +99.'};
+  shield:'Anula cualquier castigo que te llegue.',rr:'Ruleta rusa: se juega el revólver o la ruleta de color.',spy:'Eliges a un rival y sus cartas se muestran a todos los jugadores.',copy:'Se vuelve la carta que quieras, en el color que quieras. Todas menos el +99.'};
 function desc(c){
   if(/^\d$/.test(c.v))return `Número ${c.v}. Tíralo sobre ${c.c?CN[c.c]:'su color'} o sobre otro ${c.v}.`+(c.v==='7'&&R.r7?' Regla del 7: cambias tu mano con quien elijas.':'')+(c.v==='0'&&R.r0?' Regla del 0: todos pasan su mano.':'');
   return (DESC[c.v]||'')+(c.copy?' (Es una Copia.)':'')+(isWild(c)?' Multicolor: se tira sobre cualquier carta.':c.c?` Solo sobre ${CN[c.c]} o sobre otra igual.`:'');
@@ -41,19 +41,39 @@ function viewer(){
   return -1;
 }
 let SORT=ls.get('ml-sort')||'color',HELP=false,HIST=false,EMO=false,PREVH=null;
-let LOGTOP='';
+let LOGTOP='',OVTOP='',OV_HOLD=0,OV_T=0;
 function renderLog(){
   const el=$('log');if(!el)return;
   const changed=setHTML(el,S.log.slice(0,3).map((m,k)=>`<div style="opacity:${1-k*.3}">${m}</div>`).join(''));
   if(changed&&S.log[0]!==LOGTOP&&LOGTOP&&!ANIM.reduce){const f=el.firstElementChild as HTMLElement;if(f)f.animate([{transform:'translateY(10px)',opacity:0},{transform:'none',opacity:1}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'})}
   LOGTOP=S.log[0]||'';
 }
+/* Mano de cada rival en abanico frente a su asiento: un reverso por carta, en vivo.
+   Con la Espía, la mano espiada se voltea para todos. */
+function renderFans(vi:number,base:number,N:number){
+  const box=$('fans');if(!box)return;
+  const rev=S.phase==='peek'&&S.peek?S.peek.target:-1;
+  while(box.children.length>N)box.lastElementChild.remove();
+  S.players.forEach((q,i)=>{
+    let f=box.children[i] as HTMLElement;
+    if(!f){f=document.createElement('div');box.appendChild(f)}
+    const a=(90+(i-base)*360/N)*Math.PI/180,x=Math.cos(a),y=Math.sin(a);
+    const hide=i===vi||q.out;
+    const n=hide?0:q.hand.length,show=Math.min(n,16);
+    f.className='fan '+(y>.35?'up':'down')+(rev===i?' open':'');
+    f.style.cssText=`--x:${x.toFixed(3)};--y:${y.toFixed(3)};--n:${Math.max(1,show-1)};--tilt:${(x*-14).toFixed(1)}deg`;
+    const peekCards=rev===i&&S.peek?(Array.isArray(S.peek.cards)?S.peek.cards:q.hand):null;
+    patchKeyed(f,peekCards?peekCards.map(c=>({key:'c'+c.id,html:cardHTML(c,'','tabindex="-1"')})):
+      Array.from({length:show},(_,k)=>({key:'b'+k,html:`<span class="card back" style="--k:${k}"></span>`})));
+  });
+}
 function render(){
   const snap=animSnap();
   const p=cur(),vi=viewer(),mine=vi===S.turn&&S.phase==='play'&&!p.bot;
   sfx();
   const N=S.players.length,hs=S.players.map((q,i)=>i).filter(i=>!S.players[i].bot),base=NET?Math.max(0,vi):hs.length===1?hs[0]:0;
-  patchKeyed($('seats'),S.players.map((q,i)=>{const a=(90+(i-base)*360/N)*Math.PI/180;return {key:'p'+i,html:`<div class="seat ${i===S.turn&&S.phase!=='over'?'on':''} ${q.out?'out':''} ${q.hand.length===1&&!q.out?'one':''}" style="--x:${Math.cos(a).toFixed(3)};--y:${Math.sin(a).toFixed(3)};--l:${LIGHTS[i%8]}" title="${esc(q.name)}${q.bot?' (bot)':''}"><span class="lamp"></span><span class="nm">${esc(q.name)}</span><span class="n">${q.hand.length}</span>${q.hand.length===1&&!q.out?'<span class="tag">¡Última!</span>':''}${R.points?`<span class="tag">${+q.pts||0}</span>`:q.wins?`<span class="tag">${'★'.repeat(Math.min(q.wins,3))}</span>`:''}</div>`}}));
+  patchKeyed($('seats'),S.players.map((q,i)=>{const a=(90+(i-base)*360/N)*Math.PI/180;return {key:'p'+i,html:`<div class="seat ${i===S.turn&&S.phase!=='over'?'on':''} ${q.out?'out':''} ${q.hand.length===1&&!q.out?'one':''}" style="--x:${Math.cos(a).toFixed(3)};--y:${Math.sin(a).toFixed(3)};--l:${LIGHTS[i%8]}" title="${esc(q.name)}${q.bot?' (bot)':''}"><span class="lamp av">${q.bot?'🤖':esc((q.name.trim()[0]||'?').toUpperCase())}</span><span class="nm">${esc(q.name)}</span><span class="n">${q.hand.length}</span>${q.hand.length===1&&!q.out?'<span class="tag">¡Última!</span>':''}${R.points?`<span class="tag">${+q.pts||0}</span>`:q.wins?`<span class="tag">${'★'.repeat(Math.min(q.wins,3))}</span>`:''}</div>`}}));
+  renderFans(vi,base,N);
   $('ring').style.setProperty('--cc',`var(--${S.color})`);
   $('arw').className='arw'+(S.dir<0?' ccw':'');
   $('arw').title='Color '+CN[S.color]+', sentido '+(S.dir>0?'horario':'antihorario');
@@ -88,6 +108,7 @@ function render(){
   const dk=$('dock');if(!$('dbar'))dk.innerHTML='<div id="dbar"></div><div id="demo"></div><div id="dhand" class="hand"></div>';
   setHTML($('dbar'),bar);setHTML($('demo'),emo);
   $('dhand').className='hand'+(many?' many':'');patchKeyed($('dhand'),handItems);
+  {const t=topCard(),tid=t?S.gid+':'+t.id:'';if(OVTOP&&tid!==OVTOP&&!ANIM.reduce)OV_HOLD=Date.now()+620;OVTOP=tid}
   renderOv();
   animAfter(snap);
   statTrack();
@@ -111,10 +132,9 @@ function renderOv(){
   else if(S.phase==='swap'&&notMe(S.turn))h=`<div class="box"><h2>Cambio de mano</h2><p><b>${esc(p.name)}</b> está eligiendo con quién cambiar.</p></div>`;
   else if(S.phase==='spy'&&notMe(S.turn))h=`<div class="box"><h2>Espía</h2><p><b>${esc(p.name)}</b> está eligiendo a quién espiar.</p></div>`;
   else if(S.phase==='copy'&&notMe(S.turn))h=`<div class="box"><h2>Copia</h2><p><b>${esc(p.name)}</b> está eligiendo en qué carta convertirla.</p></div>`;
-  else if(S.phase==='peek'&&S.peek&&viewer()!==S.peek.by)h=`<div class="box"><h2>Espía</h2><p><b>${esc(p.name)}</b> está viendo las cartas de <b>${esc((S.players[S.peek.target]||{}).name||'')}</b>.</p></div>`;
-  else if(S.phase==='spy')h=`<div class="box" data-gp-modal><h2>Espía</h2><p>¿A quién le quieres ver las cartas?</p><div class="row">${S.players.map((q,j)=>j===S.turn||q.out?'':`<button class="btn" data-act="spyp" data-j="${j}" data-gp-item>${esc(q.name)} · ${q.hand.length} cartas</button>`).join('')}</div></div>`;
+  else if(S.phase==='spy')h=`<div class="box" data-gp-modal><h2>Espía</h2><p>¿A quién le volteas las cartas? Todos las verán.</p><div class="row">${S.players.map((q,j)=>j===S.turn||q.out?'':`<button class="btn" data-act="spyp" data-j="${j}" data-gp-item>${esc(q.name)} · ${q.hand.length} cartas</button>`).join('')}</div></div>`;
   else if(S.phase==='peek'&&S.peek){const tg=S.players[S.peek.target]||{name:'',hand:[]},cards=Array.isArray(S.peek.cards)?S.peek.cards:tg.hand;
-    h=`<div class="box" data-gp-modal><h2>Cartas de ${esc(tg.name)}</h2><p>Solo tú las estás viendo.</p><div class="peek">${cards.map(c=>c&&c.v?cardHTML(c,'','tabindex="-1"'):'').join('')}</div><button class="btn hot" data-act="peekok" data-gp-item>Listo</button></div>`}
+    h=`<div class="box" data-gp-modal><h2>Cartas de ${esc(tg.name)}</h2><p><b>${esc((S.players[S.peek.by]||{name:''}).name)}</b> las voltea: todos las están viendo.</p><div class="peek">${cards.map((c,k)=>c&&c.v?cardHTML(c,'',`tabindex="-1" style="--k:${k}"`):'').join('')}</div>${viewer()===S.peek.by&&!(S.players[S.peek.by]||{}).bot?'<button class="btn hot" data-act="peekok" data-gp-item>Listo</button>':'<p style="opacity:.7">Esperando a que siga el juego…</p>'}</div>`}
   else if(S.phase==='copy'){const opts=copyOpts();
     h=`<div class="box" data-gp-modal><h2>Copia</h2><p>Elige el color y luego la carta en la que se convierte.</p><div class="row">${COL.map(c=>`<button class="sw ${COPYC===c?'sel':''}" style="--c:var(--${c})" data-act="copyc" data-c="${c}" data-gp-item aria-pressed="${COPYC===c}">${CN[c]}</button>`).join('')}</div>
     <div class="cpick">${opts.map(v=>cardHTML({c:WILDV.has(v)?null:COPYC,v},'',`data-act="copy" data-v="${v}" data-c="${COPYC}" data-gp-item`)).join('')}</div></div>`}
@@ -223,6 +243,6 @@ function act(d:Action,who:number|null,b?:HTMLElement){
   else if(a==='pull'&&S.phase==='roulette'&&S.rr&&(who==null||who===S.rr.shooter))pull();
   else if(a==='rrok'&&S.phase==='roulette')endRR();
   else if(a==='copy'&&S.phase==='copy'&&human)applyCopy(String(d.v||''),String(d.c||''));
-  else if(a==='spyp'&&S.phase==='spy'&&human&&S.players[d.j]&&d.j!==S.turn&&!S.players[d.j].out){S.peek={by:S.turn,target:d.j};S.phase='peek';log(`<b>${esc(cur().name)}</b> espía las cartas de <b>${esc(S.players[d.j].name)}</b>.`);render()}
+  else if(a==='spyp'&&S.phase==='spy'&&human&&S.players[d.j]&&d.j!==S.turn&&!S.players[d.j].out){S.peek={by:S.turn,target:d.j};S.phase='peek';log(`<b>${esc(cur().name)}</b> muestra a todos las cartas de <b>${esc(S.players[d.j].name)}</b>.`);render()}
   else if(a==='peekok'&&S.phase==='peek'){S.peek=null;S.phase='play';advance(1)}
 }

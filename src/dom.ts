@@ -27,6 +27,9 @@ function patchKeyed(box:HTMLElement,items:Keyed[]){
 /* Ventanas (color, ruleta, menú...) que entran y salen con transición en vez de aparecer de golpe. */
 function showOverlay(h:string,k:string){
   const ov=$('ov');if(ov.dataset.h===h)return;
+  // primero se ve la carta caer en la mesa; después se abre su ventana (ruleta, color, espía...)
+  const wait=OV_HOLD-Date.now();
+  if(h&&!ov.dataset.h&&wait>0){clearTimeout(OV_T);OV_T=setTimeout(()=>renderOv(),wait) as any;return}
   const was=ov.dataset.h||'',calm=ANIM.reduce;ov.dataset.h=h;
   if(!h){
     if(!was||calm){ov.className='';ov.innerHTML='';return}

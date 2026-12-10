@@ -15,7 +15,7 @@
    COLOUR deep plum felt, coral, gold, mint and violet inks, cream card stock, black for wilds
    TYPE Lilita One for card faces and titles + Nunito for everything else
    LAYOUT top bar, rivals strip, table centre, hand docked at the bottom; same stack on phones */
-:root{color-scheme:dark;--bg:#24143a;--felt:#3a1f5c;--ink:#fbf3ff;--mute:#cdb8e6;--r:#ff5d5d;--y:#f7b32b;--g:#12b5a5;--b:#7b5cff;--k:#17121f;--gold:#ffd166;--cw:clamp(58px,11vw,88px)}
+:root{color-scheme:dark;--bg:#24143a;--felt:#3a1f5c;--ink:#fbf3ff;--mute:#cdb8e6;--r:#e8343a;--y:#f6c417;--g:#2aa64c;--b:#1c6fd6;--k:#17121f;--gold:#ffd166;--cw:clamp(58px,11vw,88px)}
 :root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -69,20 +69,20 @@ h1 span{color:var(--gold)}
 .hand{display:flex;flex-wrap:wrap;justify-content:center;padding:16px 22px 4px;max-height:44vh;overflow-y:auto}
 .hand .card{margin:0 calc(var(--cw)*-.16) 10px}
 .hand.many .card{margin:0 calc(var(--cw)*-.3) 6px}
-.card{position:relative;width:var(--cw);aspect-ratio:5/7.4;border-radius:calc(var(--cw)*.13);border:calc(var(--cw)*.05) solid #fffaf0;background:linear-gradient(155deg,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 38%,color-mix(in srgb,var(--c) 70%,#000) 100%);color:#fff;display:grid;place-items:center;font:400 calc(var(--cw)*.36)/1 "Lilita One",sans-serif;box-shadow:0 2px 0 #0005,0 8px 16px -4px #000a;padding:0;transition:transform .18s cubic-bezier(.2,1.3,.5,1),box-shadow .18s,filter .2s;user-select:none;overflow:hidden;isolation:isolate}
-.card::after{content:"";position:absolute;inset:5%;border-radius:calc(var(--cw)*.08);border:1.5px solid #ffffff59;pointer-events:none;z-index:2}
-.card .plate{position:relative;width:64%;aspect-ratio:1;border-radius:22%;background:#fffaf0;transform:rotate(45deg);display:grid;place-items:center;box-shadow:inset 0 -3px 0 #0002,0 2px 6px #0004}
-.card .pi{transform:rotate(-45deg);display:grid;place-items:center;width:100%;height:100%;color:var(--c)}
-.card .num{font-size:calc(var(--cw)*.6);line-height:1;color:var(--c);-webkit-text-stroke:calc(var(--cw)*.022) color-mix(in srgb,var(--c) 55%,#000);paint-order:stroke fill;text-shadow:0 calc(var(--cw)*.03) 0 color-mix(in srgb,var(--c) 50%,#000)}
+.card{position:relative;width:var(--cw);aspect-ratio:5/7.4;border-radius:calc(var(--cw)*.12);border:calc(var(--cw)*.065) solid #fff;background:linear-gradient(160deg,#ffffff2e 0 22%,#ffffff00 40%),var(--c);color:#fff;display:grid;place-items:center;font:400 calc(var(--cw)*.36)/1 "Lilita One",sans-serif;box-shadow:0 2px 0 #0005,0 8px 16px -4px #000a;padding:0;transition:transform .18s cubic-bezier(.2,1.3,.5,1),box-shadow .18s,filter .2s;user-select:none;overflow:hidden;isolation:isolate}
+.card::after{content:"";position:absolute;inset:0;border-radius:calc(var(--cw)*.06);box-shadow:inset 0 0 0 1px #0002;pointer-events:none;z-index:2}
+.card .plate{position:relative;width:74%;aspect-ratio:1;border-radius:26%;background:#fff;transform:rotate(45deg) scale(.92,1.08);display:grid;place-items:center;box-shadow:0 0 0 calc(var(--cw)*.018) #0003}
+.card .pi{transform:scale(1.087,.926) rotate(-45deg);display:grid;place-items:center;width:100%;height:100%;color:var(--c)}
+.card .num{font-size:calc(var(--cw)*.66);line-height:1;color:var(--c);-webkit-text-stroke:calc(var(--cw)*.03) #111;paint-order:stroke fill;text-shadow:calc(var(--cw)*.035) calc(var(--cw)*.035) 0 #111}
 .card .num.ul{text-decoration:underline;text-decoration-thickness:calc(var(--cw)*.04);text-underline-offset:calc(var(--cw)*.04)}
 .card .num.pl{font-size:calc(var(--cw)*.3);letter-spacing:-.04em}
 .card .num.l{font-size:calc(var(--cw)*.24)}
 .card .num.xl{font-size:calc(var(--cw)*.22)}
 .card .pi svg{width:76%;height:76%}
-.card .tl,.card .br{position:absolute;font-style:normal;font-size:calc(var(--cw)*.19);color:#fff;text-shadow:0 1px 0 #0007;z-index:3;line-height:1}
+.card .tl,.card .br{position:absolute;font-style:normal;font-size:calc(var(--cw)*.2);color:#fff;-webkit-text-stroke:calc(var(--cw)*.012) #111;paint-order:stroke fill;text-shadow:1px 1px 0 #111;z-index:3;line-height:1}
 .card .tl{top:7%;left:9%}.card .br{bottom:7%;right:9%;transform:rotate(180deg)}
 .c-r{--c:var(--r)}.c-y{--c:var(--y)}.c-g{--c:var(--g)}.c-b{--c:var(--b)}
-.c-k,.c-x{--c:#2a2233;background:radial-gradient(120% 90% at 30% 15%,#3a2f48,#141018 70%)}
+.c-k,.c-x{--c:#111;background:linear-gradient(160deg,#ffffff1f 0 22%,#ffffff00 40%),#111}
 .c-k .plate{background:conic-gradient(from 45deg,var(--r) 0 25%,var(--y) 0 50%,var(--g) 0 75%,var(--b) 0)}
 .c-k .pi,.c-k .num{color:#fff;-webkit-text-stroke:calc(var(--cw)*.025) #15101c;text-shadow:0 2px 0 #0008}
 .c-k .pi svg{filter:drop-shadow(0 1.5px 0 #000a)}
@@ -96,9 +96,9 @@ h1 span{color:var(--gold)}
 .r-epic::before,.r-leg::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff55 48%,transparent 60%);background-size:260% 100%;z-index:4;pointer-events:none;animation:holo 3.2s linear infinite}
 @keyframes holo{from{background-position:130% 0}to{background-position:-130% 0}}
 .r-leg{box-shadow:0 0 0 2px #ff3b3b,0 0 18px #ff3b3b88,0 8px 16px -4px #000a}
-.back{--c:#1a0f2a;background:radial-gradient(circle at 50% 50%,#ffd16633 0 18%,transparent 19%),repeating-linear-gradient(135deg,#2f1b4d 0 7px,#1d1030 0 14px)}
-.back::before{content:"";position:absolute;inset:26% 14%;border-radius:50%;background:var(--gold);transform:rotate(-24deg);box-shadow:0 0 0 3px #1d1030,0 0 0 5px var(--gold)}
-.back::after{content:"ML";position:relative;inset:auto;border:0;color:#2a1606;font-size:.5em;transform:rotate(-24deg);z-index:3}
+.back{--c:#111;background:radial-gradient(circle at 50% 50%,#ffffff14 0 40%,transparent 41%),#151018}
+.back::before{content:"";position:absolute;inset:18% 16%;border-radius:28%;background:linear-gradient(135deg,var(--r) 0 50%,#c21f2a 50%);transform:rotate(45deg) scale(.8,1.05);box-shadow:0 0 0 calc(var(--cw)*.03) #fff}
+.back::after{content:"MANO LOCA";position:relative;inset:auto;border:0;box-shadow:none;color:var(--y);font-size:.42em;line-height:.9;text-align:center;width:3.2em;transform:rotate(-20deg);z-index:3;-webkit-text-stroke:calc(var(--cw)*.018) #111;paint-order:stroke fill;text-shadow:1px 2px 0 #111}
 .hand .card.ok{transform:translateY(-14px);box-shadow:0 0 0 3px var(--gold),0 0 20px #ffd16688,0 12px 18px #0008}
 .hand .card.ok:hover{transform:translateY(-26px) rotate(-2deg) scale(1.04)}
 .hand .card.no{filter:saturate(.35) brightness(.55)}
@@ -233,6 +233,23 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 .stats{font-size:14px;color:var(--mute);margin:14px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:600px){.log{min-height:2.6em;font-size:14px;line-height:1.3}.log div+div{display:none}}
+/* mesa en perspectiva + abanicos de los rivales */
+.ring{perspective:1100px}
+.felt{transform:rotateX(20deg);transform-origin:50% 60%}
+#fans{position:absolute;inset:0;pointer-events:none;z-index:2}
+.fan{position:absolute;left:calc(50% + var(--x)*(50% - 62px));top:calc(50% + var(--y)*(50% - 30px));display:flex;align-items:flex-end;--cw:clamp(24px,4.4vw,42px);--fw:clamp(56px,13vw,150px);transform:translate(-50%,24px) perspective(420px) rotateX(22deg) rotate(var(--tilt));transform-origin:50% 0;transition:left .5s cubic-bezier(.22,1,.36,1),top .5s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 6px 6px #0008)}
+.fan.up{transform:translate(-50%,calc(-100% - 26px)) perspective(420px) rotateX(-14deg) rotate(var(--tilt));transform-origin:50% 100%}
+.fan .card{flex:none;margin-left:calc(-1*var(--cw) + min(var(--cw)*.4,var(--fw)/var(--n)));transform-origin:50% 130%;rotate:calc((var(--k) - var(--n)/2)*3.5deg);box-shadow:-1px 1px 2px #0006;animation:fanin .38s cubic-bezier(.22,1,.36,1) both;transition:rotate .3s,margin .3s}
+.fan .card:first-child{margin-left:0}
+@keyframes fanin{from{translate:0 -22px;opacity:0}}
+.fan.open{--cw:clamp(30px,5.4vw,50px);z-index:4;filter:drop-shadow(0 0 10px #ffd166aa)}
+.fan.open .card{margin-left:calc(-1*var(--cw)*.35);animation:flipin .45s cubic-bezier(.22,1,.36,1) both}
+.fan.open .card:first-child{margin-left:0}
+@keyframes flipin{from{transform:rotateY(90deg)}}
+.seat .av{width:32px;height:32px;display:grid;place-items:center;font:400 17px/1 "Lilita One",sans-serif;color:#fff;text-shadow:0 1px 0 #0008;background:color-mix(in srgb,var(--l) 55%,#1a1520)}
+@media(max-width:600px){.seat .av{width:26px;height:26px;font-size:14px}.seat{gap:5px;padding:4px 8px 4px 4px;font-size:13px}}
+@media(max-width:600px){.fan{--cw:21px;--fw:44px}.fan.open{--cw:26px}}
+.peek .card{animation:flipin .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--k,0)*60ms)}
 </style>
 </head>
 <body>
@@ -253,6 +270,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
       <div class="arw" id="arw"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="4" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke" stroke="none"/></marker></defs><g fill="none" stroke-width="3.4" stroke-linecap="round" marker-end="url(#ah)"><path id="a1" d="M9.4 32.4A44 44 0 0 1 86 25"/><path id="a2" d="M90.6 67.6A44 44 0 0 1 14 75"/></g></svg></div>
       <div class="center"><div class="piles"><button class="deck pile" id="deck" data-act="draw" aria-label="Robar del mazo"></button><div class="pile" id="discard"></div></div><div id="pend"></div></div>
       <div id="fx"></div>
+      <div id="fans"></div>
       <div id="seats"></div>
     </div>
     <div class="log" id="log" data-act="hist" title="Ver todo el historial"></div>
@@ -266,7 +284,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 /* Generado desde src/*.ts con build.mjs. No editar a mano. */
 (()=>{
 const COL = ['r', 'y', 'g', 'b'];
-const CN = { r: 'Coral', y: 'Oro', g: 'Menta', b: 'Violeta' };
+const CN = { r: 'Rojo', y: 'Amarillo', g: 'Verde', b: 'Azul' };
 const LIGHTS = ['#ff4d6d', '#3fd0ff', '#b6ff3b', '#ffb23f', '#c77dff', '#3dffb5', '#ff7ae6', '#fff04d'];
 const CARD_KEYS = [
     ['w', 'Comodín', 'Multicolor: solo cambia el color'],
@@ -281,7 +299,7 @@ const CARD_KEYS = [
     ['gift', 'Lluvia', 'Todos los demás roban 2'],
     ['shield', 'Escudo', 'Anula cualquier castigo'],
     ['rr', 'Ruleta rusa', 'Revólver o ruleta de color'],
-    ['spy', 'Espía', 'Ves las cartas de un rival'],
+    ['spy', 'Espía', 'Todos ven las cartas de un rival'],
     ['copy', 'Copia', 'Se vuelve la carta que quieras, menos el +99']
 ];
 const ALLCARDS = () => Object.fromEntries(CARD_KEYS.map(k => [k[0], true]));
@@ -761,8 +779,15 @@ function after(c) {
     else if (v === 'spy' && alive().length > 1) {
         if (cur().bot) {
             const o = alive().filter(q => q !== cur()).sort((a, b) => a.hand.length - b.hand.length)[0];
-            log(`<b>${esc(cur().name)}</b> espía las cartas de <b>${esc(o.name)}</b>.`);
-            advance(1);
+            S.peek = { by: S.turn, target: S.players.indexOf(o) };
+            S.phase = 'peek';
+            log(`<b>${esc(cur().name)}</b> muestra a todos las cartas de <b>${esc(o.name)}</b>.`);
+            render();
+            sched(() => { if (S.phase === 'peek') {
+                S.peek = null;
+                S.phase = 'play';
+                advance(1);
+            } }, 3200);
         }
         else {
             S.phase = 'spy';
@@ -1063,6 +1088,13 @@ function showOverlay(h, k) {
     const ov = $('ov');
     if (ov.dataset.h === h)
         return;
+    // primero se ve la carta caer en la mesa; después se abre su ventana (ruleta, color, espía...)
+    const wait = OV_HOLD - Date.now();
+    if (h && !ov.dataset.h && wait > 0) {
+        clearTimeout(OV_T);
+        OV_T = setTimeout(() => renderOv(), wait);
+        return;
+    }
     const was = ov.dataset.h || '', calm = ANIM.reduce;
     ov.dataset.h = h;
     if (!h) {
@@ -1117,7 +1149,7 @@ const CORNER = { skip: '⊘', rev: '⇄', w: '★', all: '⊗', dis: '≡', trad
 const DESC = { skip: 'El siguiente jugador pierde su turno.', rev: 'Cambia el sentido del juego. Con 2 jugadores, vuelves a tirar.', w: 'Cambia el color al que tú quieras.',
     '+2': 'El siguiente roba 2 cartas, a menos que responda con otro castigo.', '+4': 'El siguiente roba 4. Si es multicolor, eliges el color.', '+6': 'El siguiente roba 6.', '+10': 'El siguiente roba 10.', '+99': 'La bomba: el siguiente roba 99 cartas.',
     all: 'Saltas a todos y vuelves a tirar tú.', dis: 'Tiras también todas tus cartas de ese color.', trade: 'Cambias tu mano completa con quien elijas.', gift: 'Todos los demás roban 2 cartas.',
-    shield: 'Anula cualquier castigo que te llegue.', rr: 'Ruleta rusa: se juega el revólver o la ruleta de color.', spy: 'Eliges a un rival y ves todas sus cartas. Solo tú las ves.', copy: 'Se vuelve la carta que quieras, en el color que quieras. Todas menos el +99.' };
+    shield: 'Anula cualquier castigo que te llegue.', rr: 'Ruleta rusa: se juega el revólver o la ruleta de color.', spy: 'Eliges a un rival y sus cartas se muestran a todos los jugadores.', copy: 'Se vuelve la carta que quieras, en el color que quieras. Todas menos el +99.' };
 function desc(c) {
     if (/^\d$/.test(c.v))
         return `Número ${c.v}. Tíralo sobre ${c.c ? CN[c.c] : 'su color'} o sobre otro ${c.v}.` + (c.v === '7' && R.r7 ? ' Regla del 7: cambias tu mano con quien elijas.' : '') + (c.v === '0' && R.r0 ? ' Regla del 0: todos pasan su mano.' : '');
@@ -1156,7 +1188,7 @@ function viewer() {
     return -1;
 }
 let SORT = ls.get('ml-sort') || 'color', HELP = false, HIST = false, EMO = false, PREVH = null;
-let LOGTOP = '';
+let LOGTOP = '', OVTOP = '', OV_HOLD = 0, OV_T = 0;
 function renderLog() {
     const el = $('log');
     if (!el)
@@ -1169,12 +1201,38 @@ function renderLog() {
     }
     LOGTOP = S.log[0] || '';
 }
+/* Mano de cada rival en abanico frente a su asiento: un reverso por carta, en vivo.
+   Con la Espía, la mano espiada se voltea para todos. */
+function renderFans(vi, base, N) {
+    const box = $('fans');
+    if (!box)
+        return;
+    const rev = S.phase === 'peek' && S.peek ? S.peek.target : -1;
+    while (box.children.length > N)
+        box.lastElementChild.remove();
+    S.players.forEach((q, i) => {
+        let f = box.children[i];
+        if (!f) {
+            f = document.createElement('div');
+            box.appendChild(f);
+        }
+        const a = (90 + (i - base) * 360 / N) * Math.PI / 180, x = Math.cos(a), y = Math.sin(a);
+        const hide = i === vi || q.out;
+        const n = hide ? 0 : q.hand.length, show = Math.min(n, 16);
+        f.className = 'fan ' + (y > .35 ? 'up' : 'down') + (rev === i ? ' open' : '');
+        f.style.cssText = `--x:${x.toFixed(3)};--y:${y.toFixed(3)};--n:${Math.max(1, show - 1)};--tilt:${(x * -14).toFixed(1)}deg`;
+        const peekCards = rev === i && S.peek ? (Array.isArray(S.peek.cards) ? S.peek.cards : q.hand) : null;
+        patchKeyed(f, peekCards ? peekCards.map(c => ({ key: 'c' + c.id, html: cardHTML(c, '', 'tabindex="-1"') })) :
+            Array.from({ length: show }, (_, k) => ({ key: 'b' + k, html: `<span class="card back" style="--k:${k}"></span>` })));
+    });
+}
 function render() {
     const snap = animSnap();
     const p = cur(), vi = viewer(), mine = vi === S.turn && S.phase === 'play' && !p.bot;
     sfx();
     const N = S.players.length, hs = S.players.map((q, i) => i).filter(i => !S.players[i].bot), base = NET ? Math.max(0, vi) : hs.length === 1 ? hs[0] : 0;
-    patchKeyed($('seats'), S.players.map((q, i) => { const a = (90 + (i - base) * 360 / N) * Math.PI / 180; return { key: 'p' + i, html: `<div class="seat ${i === S.turn && S.phase !== 'over' ? 'on' : ''} ${q.out ? 'out' : ''} ${q.hand.length === 1 && !q.out ? 'one' : ''}" style="--x:${Math.cos(a).toFixed(3)};--y:${Math.sin(a).toFixed(3)};--l:${LIGHTS[i % 8]}" title="${esc(q.name)}${q.bot ? ' (bot)' : ''}"><span class="lamp"></span><span class="nm">${esc(q.name)}</span><span class="n">${q.hand.length}</span>${q.hand.length === 1 && !q.out ? '<span class="tag">¡Última!</span>' : ''}${R.points ? `<span class="tag">${+q.pts || 0}</span>` : q.wins ? `<span class="tag">${'★'.repeat(Math.min(q.wins, 3))}</span>` : ''}</div>` }; }));
+    patchKeyed($('seats'), S.players.map((q, i) => { const a = (90 + (i - base) * 360 / N) * Math.PI / 180; return { key: 'p' + i, html: `<div class="seat ${i === S.turn && S.phase !== 'over' ? 'on' : ''} ${q.out ? 'out' : ''} ${q.hand.length === 1 && !q.out ? 'one' : ''}" style="--x:${Math.cos(a).toFixed(3)};--y:${Math.sin(a).toFixed(3)};--l:${LIGHTS[i % 8]}" title="${esc(q.name)}${q.bot ? ' (bot)' : ''}"><span class="lamp av">${q.bot ? '🤖' : esc((q.name.trim()[0] || '?').toUpperCase())}</span><span class="nm">${esc(q.name)}</span><span class="n">${q.hand.length}</span>${q.hand.length === 1 && !q.out ? '<span class="tag">¡Última!</span>' : ''}${R.points ? `<span class="tag">${+q.pts || 0}</span>` : q.wins ? `<span class="tag">${'★'.repeat(Math.min(q.wins, 3))}</span>` : ''}</div>` }; }));
+    renderFans(vi, base, N);
     $('ring').style.setProperty('--cc', `var(--${S.color})`);
     $('arw').className = 'arw' + (S.dir < 0 ? ' ccw' : '');
     $('arw').title = 'Color ' + CN[S.color] + ', sentido ' + (S.dir > 0 ? 'horario' : 'antihorario');
@@ -1220,6 +1278,12 @@ function render() {
     setHTML($('demo'), emo);
     $('dhand').className = 'hand' + (many ? ' many' : '');
     patchKeyed($('dhand'), handItems);
+    {
+        const t = topCard(), tid = t ? S.gid + ':' + t.id : '';
+        if (OVTOP && tid !== OVTOP && !ANIM.reduce)
+            OV_HOLD = Date.now() + 620;
+        OVTOP = tid;
+    }
     renderOv();
     animAfter(snap);
     statTrack();
@@ -1250,13 +1314,11 @@ function renderOv() {
         h = `<div class="box"><h2>Espía</h2><p><b>${esc(p.name)}</b> está eligiendo a quién espiar.</p></div>`;
     else if (S.phase === 'copy' && notMe(S.turn))
         h = `<div class="box"><h2>Copia</h2><p><b>${esc(p.name)}</b> está eligiendo en qué carta convertirla.</p></div>`;
-    else if (S.phase === 'peek' && S.peek && viewer() !== S.peek.by)
-        h = `<div class="box"><h2>Espía</h2><p><b>${esc(p.name)}</b> está viendo las cartas de <b>${esc((S.players[S.peek.target] || {}).name || '')}</b>.</p></div>`;
     else if (S.phase === 'spy')
-        h = `<div class="box" data-gp-modal><h2>Espía</h2><p>¿A quién le quieres ver las cartas?</p><div class="row">${S.players.map((q, j) => j === S.turn || q.out ? '' : `<button class="btn" data-act="spyp" data-j="${j}" data-gp-item>${esc(q.name)} · ${q.hand.length} cartas</button>`).join('')}</div></div>`;
+        h = `<div class="box" data-gp-modal><h2>Espía</h2><p>¿A quién le volteas las cartas? Todos las verán.</p><div class="row">${S.players.map((q, j) => j === S.turn || q.out ? '' : `<button class="btn" data-act="spyp" data-j="${j}" data-gp-item>${esc(q.name)} · ${q.hand.length} cartas</button>`).join('')}</div></div>`;
     else if (S.phase === 'peek' && S.peek) {
         const tg = S.players[S.peek.target] || { name: '', hand: [] }, cards = Array.isArray(S.peek.cards) ? S.peek.cards : tg.hand;
-        h = `<div class="box" data-gp-modal><h2>Cartas de ${esc(tg.name)}</h2><p>Solo tú las estás viendo.</p><div class="peek">${cards.map(c => c && c.v ? cardHTML(c, '', 'tabindex="-1"') : '').join('')}</div><button class="btn hot" data-act="peekok" data-gp-item>Listo</button></div>`;
+        h = `<div class="box" data-gp-modal><h2>Cartas de ${esc(tg.name)}</h2><p><b>${esc((S.players[S.peek.by] || { name: '' }).name)}</b> las voltea: todos las están viendo.</p><div class="peek">${cards.map((c, k) => c && c.v ? cardHTML(c, '', `tabindex="-1" style="--k:${k}"`) : '').join('')}</div>${viewer() === S.peek.by && !(S.players[S.peek.by] || {}).bot ? '<button class="btn hot" data-act="peekok" data-gp-item>Listo</button>' : '<p style="opacity:.7">Esperando a que siga el juego…</p>'}</div>`;
     }
     else if (S.phase === 'copy') {
         const opts = copyOpts();
@@ -1543,7 +1605,7 @@ function act(d, who, b) {
     else if (a === 'spyp' && S.phase === 'spy' && human && S.players[d.j] && d.j !== S.turn && !S.players[d.j].out) {
         S.peek = { by: S.turn, target: d.j };
         S.phase = 'peek';
-        log(`<b>${esc(cur().name)}</b> espía las cartas de <b>${esc(S.players[d.j].name)}</b>.`);
+        log(`<b>${esc(cur().name)}</b> muestra a todos las cartas de <b>${esc(S.players[d.j].name)}</b>.`);
         render();
     }
     else if (a === 'peekok' && S.phase === 'peek') {
@@ -1876,7 +1938,7 @@ function netView(id) {
     const me = S.players.findIndex(p => p.peer === id);
     const s = Object.assign({}, S, { tpl: null, bag: null, deck: new Array(S.deck.length).fill(0) });
     s.players = S.players.map((p, i) => Object.assign({}, p, { peer: null, cid: null, hand: i === me ? p.hand : new Array(p.hand.length).fill(0) }));
-    s.peek = S.peek ? { by: S.peek.by, target: S.peek.target, cards: S.peek.by === me && me >= 0 ? S.players[S.peek.target].hand : null } : null;
+    s.peek = S.peek ? { by: S.peek.by, target: S.peek.target, cards: S.players[S.peek.target].hand } : null;
     s.rr = S.rr ? Object.assign({}, S.rr) : null;
     if (s.rr && s.rr.mode === 'gun' && !s.rr.done)
         s.rr.bullet = -1;
@@ -2650,12 +2712,21 @@ function bubble(seat, text) {
     const an = el.animate([{ transform: 'translate(-50%,-100%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-115%) scale(1.1)', opacity: 1, offset: .15 }, { transform: 'translate(-50%,-110%) scale(1)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-150%) scale(.9)', opacity: 0 }], { duration: 1600, easing: 'ease-out' });
     an.onfinish = () => el.remove();
 }
+function fanOrSeat(i, seat) {
+    const f = $('fans') && $('fans').children[i];
+    if (f && f.lastElementChild) {
+        const r = f.lastElementChild.getBoundingClientRect();
+        if (r.width)
+            return r;
+    }
+    return seat.getBoundingClientRect();
+}
 function animSnap() {
     if (!S || ANIM.reduce)
         return null;
     const r = { hand: {}, seats: [] };
     document.querySelectorAll('.hand .card[data-cid]').forEach(e => r.hand[e.dataset.cid] = e.getBoundingClientRect());
-    document.querySelectorAll('#seats .seat').forEach((e, i) => r.seats[i] = e.getBoundingClientRect());
+    document.querySelectorAll('#seats .seat').forEach((e, i) => r.seats[i] = fanOrSeat(i, e));
     return r;
 }
 function animAfter(snap) {
@@ -2667,7 +2738,7 @@ function animAfter(snap) {
         if (!p || !snap || ANIM.reduce || document.hidden)
             return;
         const seats = [...document.querySelectorAll('#seats .seat')], deck = $('deck'), deckR = deck && deck.getBoundingClientRect();
-        const seatR = i => seats[i] && seats[i].getBoundingClientRect();
+        const seatR = i => seats[i] && fanOrSeat(i, seats[i]);
         const back = '<span class="card back"></span>', sum = a => a.reduce((x, y) => x + y, 0);
         if (now.gid !== p.gid || now.n !== p.n) { // barajar y repartir
             const dc = deck && deck.querySelector('.card');
@@ -3060,6 +3131,37 @@ function resume() {
     }
 }
 setInterval(tick, 250);
+function resumePeek() { if (S && S.phase === 'peek' && S.peek && S.players[S.peek.by] && S.players[S.peek.by].bot)
+    sched(() => { if (S.phase === 'peek') {
+        S.peek = null;
+        S.phase = 'play';
+        advance(1);
+    } }, 1500); }
+/* Vigilante: si un bot debía moverse y nada cambió en 6 s (un temporizador perdido), se retoma la partida. */
+let WD_SIG = '', WD_T = Date.now();
+function watchdog() {
+    if (!S || S.phase === 'over' || (NET && NET.role === 'guest'))
+        return;
+    const r = S.rr, sig = [S.gid, S.phase, S.turn, S.pile.length, S.players.map(p => p.hand.length).join('.'), r ? r.ch + '|' + r.done + '|' + r.shooter : '', S.peek ? 1 : 0].join(',');
+    if (sig !== WD_SIG) {
+        WD_SIG = sig;
+        WD_T = Date.now();
+        return;
+    }
+    if (Date.now() - WD_T < 6000)
+        return;
+    const pk = S.phase === 'peek' && S.peek && S.players[S.peek.by] && S.players[S.peek.by].bot;
+    const auto = (S.phase === 'play' && cur().bot) || S.phase === 'wait' || (S.phase === 'roulette' && r && (r.mode === 'color' || r.done || S.players[r.shooter].bot)) || pk;
+    if (!auto)
+        return;
+    WD_T = Date.now();
+    console.warn('[ml] watchdog: retomando', sig);
+    if (pk)
+        resumePeek();
+    else
+        resume();
+}
+setInterval(watchdog, 1000);
 function start(d) {
     if (d && d.S && d.S.players) {
         S = d.S;

@@ -95,11 +95,16 @@ function bubble(seat,text){
   const an=el.animate([{transform:'translate(-50%,-100%) scale(.3)',opacity:0},{transform:'translate(-50%,-115%) scale(1.1)',opacity:1,offset:.15},{transform:'translate(-50%,-110%) scale(1)',opacity:1,offset:.8},{transform:'translate(-50%,-150%) scale(.9)',opacity:0}],{duration:1600,easing:'ease-out'});
   an.onfinish=()=>el.remove();
 }
+function fanOrSeat(i:number,seat:Element){
+  const f=$('fans')&&$('fans').children[i] as HTMLElement;
+  if(f&&f.lastElementChild){const r=f.lastElementChild.getBoundingClientRect();if(r.width)return r}
+  return seat.getBoundingClientRect();
+}
 function animSnap(){
   if(!S||ANIM.reduce)return null;
   const r={hand:{},seats:[]};
   document.querySelectorAll('.hand .card[data-cid]').forEach(e=>r.hand[e.dataset.cid]=e.getBoundingClientRect());
-  document.querySelectorAll('#seats .seat').forEach((e,i)=>r.seats[i]=e.getBoundingClientRect());
+  document.querySelectorAll('#seats .seat').forEach((e,i)=>r.seats[i]=fanOrSeat(i,e));
   return r;
 }
 function animAfter(snap){
@@ -109,7 +114,7 @@ function animAfter(snap){
     const p=ANIM.prev;ANIM.prev=now;
     if(!p||!snap||ANIM.reduce||document.hidden)return;
     const seats=[...document.querySelectorAll('#seats .seat')],deck=$('deck'),deckR=deck&&deck.getBoundingClientRect();
-    const seatR=i=>seats[i]&&seats[i].getBoundingClientRect();
+    const seatR=i=>seats[i]&&fanOrSeat(i,seats[i]);
     const back='<span class="card back"></span>',sum=a=>a.reduce((x,y)=>x+y,0);
     if(now.gid!==p.gid||now.n!==p.n){ // barajar y repartir
       const dc=deck&&deck.querySelector('.card');
