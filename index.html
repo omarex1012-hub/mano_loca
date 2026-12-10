@@ -250,6 +250,13 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 @media(max-width:600px){.seat .av{width:26px;height:26px;font-size:14px}.seat{gap:5px;padding:4px 8px 4px 4px;font-size:13px}}
 @media(max-width:600px){.fan{--cw:21px;--fw:44px}.fan.open{--cw:26px}}
 .peek .card{animation:flipin .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--k,0)*60ms)}
+/* Espía: la mano espiada se voltea boca arriba en la mesa, más grande, para todos */
+.fan.open{--cw:clamp(34px,5.6vw,56px);z-index:5;filter:drop-shadow(0 0 14px #ffd166cc)}
+.fan.open .card{margin-left:calc(-1*var(--cw)*.22);rotate:none}
+.fan.open.down{transform:translate(-50%,30px)}
+.fan.open.up{transform:translate(-50%,calc(-100% - 30px))}
+@media(max-width:600px){.fan.open{--cw:38px}.fan.open .card{margin-left:calc(-1*var(--cw)*.45)}}
+@media(max-width:600px){.hand{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;overflow-y:visible;padding-top:18px}}
 </style>
 </head>
 <body>
@@ -787,7 +794,7 @@ function after(c) {
                 S.peek = null;
                 S.phase = 'play';
                 advance(1);
-            } }, 3200);
+            } }, 4500);
         }
         else {
             S.phase = 'spy';
@@ -1255,6 +1262,7 @@ function render() {
         bar = `<div class="bar"><div class="who"><span class="lamp ${mine ? 'lit' : ''}" style="--l:${LIGHTS[vi % 8]}"></span><span class="wn">${esc(me.name)}${me.out ? ' (eliminado)' : ''}</span><span class="left ${left === 1 ? 'hot' : ''}" title="Cartas que te faltan por tirar"><b>${left}</b><small>${left === 1 ? 'carta<br>por tirar' : 'cartas<br>por tirar'}</small></span>${R.points ? `<span class="left"><b>${+me.pts || 0}</b><small>de ${R.points}<br>puntos</small></span>` : ''}</div>${mine && S.deadline ? '<span class="pill" id="clock"></span>' : ''}
       <button class="btn ${S.pending && mine ? 'warn' : ''}" data-act="draw" data-gp-action="draw" ${mine && (!S.drew || S.pending) ? '' : 'disabled'}>${drawLbl}</button>
       ${canChal ? '<button class="btn hot" data-act="chal">Desafiar</button>' : ''}
+      ${S.phase === 'peek' && S.peek && S.peek.by === vi ? '<button class="btn hot" data-act="peekok">Listo</button>' : ''}
       <button class="btn" data-act="pass" data-gp-action="pass" ${mine && S.drew && !S.pending ? '' : 'disabled'}>Pasar</button>
       ${R.last ? `<button class="btn ${me.said || (S.catchable && S.catchable.who === vi) ? 'hot' : ''}" data-act="last" data-gp-action="uno" ${(mine && me.hand.length === 2) || (S.catchable && S.catchable.who === vi) ? '' : 'disabled'}>¡Última!</button>` : ''}
       ${S.catchable && S.catchable.who !== vi && S.players[S.catchable.who] ? `<button class="btn catch" data-act="catch">¡Atrapar a ${esc(S.players[S.catchable.who].name)}!</button>` : ''}
@@ -1316,10 +1324,6 @@ function renderOv() {
         h = `<div class="box"><h2>Copia</h2><p><b>${esc(p.name)}</b> está eligiendo en qué carta convertirla.</p></div>`;
     else if (S.phase === 'spy')
         h = `<div class="box" data-gp-modal><h2>Espía</h2><p>¿A quién le volteas las cartas? Todos las verán.</p><div class="row">${S.players.map((q, j) => j === S.turn || q.out ? '' : `<button class="btn" data-act="spyp" data-j="${j}" data-gp-item>${esc(q.name)} · ${q.hand.length} cartas</button>`).join('')}</div></div>`;
-    else if (S.phase === 'peek' && S.peek) {
-        const tg = S.players[S.peek.target] || { name: '', hand: [] }, cards = Array.isArray(S.peek.cards) ? S.peek.cards : tg.hand;
-        h = `<div class="box" data-gp-modal><h2>Cartas de ${esc(tg.name)}</h2><p><b>${esc((S.players[S.peek.by] || { name: '' }).name)}</b> las voltea: todos las están viendo.</p><div class="peek">${cards.map((c, k) => c && c.v ? cardHTML(c, '', `tabindex="-1" style="--k:${k}"`) : '').join('')}</div>${viewer() === S.peek.by && !(S.players[S.peek.by] || {}).bot ? '<button class="btn hot" data-act="peekok" data-gp-item>Listo</button>' : '<p style="opacity:.7">Esperando a que siga el juego…</p>'}</div>`;
-    }
     else if (S.phase === 'copy') {
         const opts = copyOpts();
         h = `<div class="box" data-gp-modal><h2>Copia</h2><p>Elige el color y luego la carta en la que se convierte.</p><div class="row">${COL.map(c => `<button class="sw ${COPYC === c ? 'sel' : ''}" style="--c:var(--${c})" data-act="copyc" data-c="${c}" data-gp-item aria-pressed="${COPYC === c}">${CN[c]}</button>`).join('')}</div>
@@ -1605,6 +1609,11 @@ function act(d, who, b) {
     else if (a === 'spyp' && S.phase === 'spy' && human && S.players[d.j] && d.j !== S.turn && !S.players[d.j].out) {
         S.peek = { by: S.turn, target: d.j };
         S.phase = 'peek';
+        sched(() => { if (S.phase === 'peek') {
+            S.peek = null;
+            S.phase = 'play';
+            advance(1);
+        } }, 6000);
         log(`<b>${esc(cur().name)}</b> muestra a todos las cartas de <b>${esc(S.players[d.j].name)}</b>.`);
         render();
     }
@@ -3131,7 +3140,7 @@ function resume() {
     }
 }
 setInterval(tick, 250);
-function resumePeek() { if (S && S.phase === 'peek' && S.peek && S.players[S.peek.by] && S.players[S.peek.by].bot)
+function resumePeek() { if (S && S.phase === 'peek' && S.peek)
     sched(() => { if (S.phase === 'peek') {
         S.peek = null;
         S.phase = 'play';
@@ -3150,7 +3159,7 @@ function watchdog() {
     }
     if (Date.now() - WD_T < 6000)
         return;
-    const pk = S.phase === 'peek' && S.peek && S.players[S.peek.by] && S.players[S.peek.by].bot;
+    const pk = S.phase === 'peek' && !!S.peek;
     const auto = (S.phase === 'play' && cur().bot) || S.phase === 'wait' || (S.phase === 'roulette' && r && (r.mode === 'color' || r.done || S.players[r.shooter].bot)) || pk;
     if (!auto)
         return;
@@ -3174,7 +3183,7 @@ window.claude?.hot?.snapshot?.(() => ({ S, R }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 syncBtns();
 netBoot();
-window.__ml = { get S() { return S; }, play, doDraw, advance, botMove, pull, endRR, canPlay, cur };
+window.__ml = { get S() { return S; }, get dbg() { return { WD_T, WD_SIG, now: Date.now(), timer: String(timer), NET: NET && NET.role }; }, play, doDraw, advance, botMove, pull, endRR, canPlay, cur };
 
 })();
 </script>

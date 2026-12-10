@@ -95,6 +95,7 @@ function render(){
     bar=`<div class="bar"><div class="who"><span class="lamp ${mine?'lit':''}" style="--l:${LIGHTS[vi%8]}"></span><span class="wn">${esc(me.name)}${me.out?' (eliminado)':''}</span><span class="left ${left===1?'hot':''}" title="Cartas que te faltan por tirar"><b>${left}</b><small>${left===1?'carta<br>por tirar':'cartas<br>por tirar'}</small></span>${R.points?`<span class="left"><b>${+me.pts||0}</b><small>de ${R.points}<br>puntos</small></span>`:''}</div>${mine&&S.deadline?'<span class="pill" id="clock"></span>':''}
       <button class="btn ${S.pending&&mine?'warn':''}" data-act="draw" data-gp-action="draw" ${mine&&(!S.drew||S.pending)?'':'disabled'}>${drawLbl}</button>
       ${canChal?'<button class="btn hot" data-act="chal">Desafiar</button>':''}
+      ${S.phase==='peek'&&S.peek&&S.peek.by===vi?'<button class="btn hot" data-act="peekok">Listo</button>':''}
       <button class="btn" data-act="pass" data-gp-action="pass" ${mine&&S.drew&&!S.pending?'':'disabled'}>Pasar</button>
       ${R.last?`<button class="btn ${me.said||(S.catchable&&S.catchable.who===vi)?'hot':''}" data-act="last" data-gp-action="uno" ${(mine&&me.hand.length===2)||(S.catchable&&S.catchable.who===vi)?'':'disabled'}>¡Última!</button>`:''}
       ${S.catchable&&S.catchable.who!==vi&&S.players[S.catchable.who]?`<button class="btn catch" data-act="catch">¡Atrapar a ${esc(S.players[S.catchable.who].name)}!</button>`:''}
@@ -133,8 +134,6 @@ function renderOv(){
   else if(S.phase==='spy'&&notMe(S.turn))h=`<div class="box"><h2>Espía</h2><p><b>${esc(p.name)}</b> está eligiendo a quién espiar.</p></div>`;
   else if(S.phase==='copy'&&notMe(S.turn))h=`<div class="box"><h2>Copia</h2><p><b>${esc(p.name)}</b> está eligiendo en qué carta convertirla.</p></div>`;
   else if(S.phase==='spy')h=`<div class="box" data-gp-modal><h2>Espía</h2><p>¿A quién le volteas las cartas? Todos las verán.</p><div class="row">${S.players.map((q,j)=>j===S.turn||q.out?'':`<button class="btn" data-act="spyp" data-j="${j}" data-gp-item>${esc(q.name)} · ${q.hand.length} cartas</button>`).join('')}</div></div>`;
-  else if(S.phase==='peek'&&S.peek){const tg=S.players[S.peek.target]||{name:'',hand:[]},cards=Array.isArray(S.peek.cards)?S.peek.cards:tg.hand;
-    h=`<div class="box" data-gp-modal><h2>Cartas de ${esc(tg.name)}</h2><p><b>${esc((S.players[S.peek.by]||{name:''}).name)}</b> las voltea: todos las están viendo.</p><div class="peek">${cards.map((c,k)=>c&&c.v?cardHTML(c,'',`tabindex="-1" style="--k:${k}"`):'').join('')}</div>${viewer()===S.peek.by&&!(S.players[S.peek.by]||{}).bot?'<button class="btn hot" data-act="peekok" data-gp-item>Listo</button>':'<p style="opacity:.7">Esperando a que siga el juego…</p>'}</div>`}
   else if(S.phase==='copy'){const opts=copyOpts();
     h=`<div class="box" data-gp-modal><h2>Copia</h2><p>Elige el color y luego la carta en la que se convierte.</p><div class="row">${COL.map(c=>`<button class="sw ${COPYC===c?'sel':''}" style="--c:var(--${c})" data-act="copyc" data-c="${c}" data-gp-item aria-pressed="${COPYC===c}">${CN[c]}</button>`).join('')}</div>
     <div class="cpick">${opts.map(v=>cardHTML({c:WILDV.has(v)?null:COPYC,v},'',`data-act="copy" data-v="${v}" data-c="${COPYC}" data-gp-item`)).join('')}</div></div>`}
@@ -243,6 +242,6 @@ function act(d:Action,who:number|null,b?:HTMLElement){
   else if(a==='pull'&&S.phase==='roulette'&&S.rr&&(who==null||who===S.rr.shooter))pull();
   else if(a==='rrok'&&S.phase==='roulette')endRR();
   else if(a==='copy'&&S.phase==='copy'&&human)applyCopy(String(d.v||''),String(d.c||''));
-  else if(a==='spyp'&&S.phase==='spy'&&human&&S.players[d.j]&&d.j!==S.turn&&!S.players[d.j].out){S.peek={by:S.turn,target:d.j};S.phase='peek';log(`<b>${esc(cur().name)}</b> muestra a todos las cartas de <b>${esc(S.players[d.j].name)}</b>.`);render()}
+  else if(a==='spyp'&&S.phase==='spy'&&human&&S.players[d.j]&&d.j!==S.turn&&!S.players[d.j].out){S.peek={by:S.turn,target:d.j};S.phase='peek';sched(()=>{if(S.phase==='peek'){S.peek=null;S.phase='play';advance(1)}},6000);log(`<b>${esc(cur().name)}</b> muestra a todos las cartas de <b>${esc(S.players[d.j].name)}</b>.`);render()}
   else if(a==='peekok'&&S.phase==='peek'){S.peek=null;S.phase='play';advance(1)}
 }

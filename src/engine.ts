@@ -232,7 +232,7 @@ function after(c){
   }
   else if(v==='0'&&R.r0){rotate();advance(1)}
   else if(v==='spy'&&alive().length>1){
-    if(cur().bot){const o=alive().filter(q=>q!==cur()).sort((a,b)=>a.hand.length-b.hand.length)[0];S.peek={by:S.turn,target:S.players.indexOf(o)};S.phase='peek';log(`<b>${esc(cur().name)}</b> muestra a todos las cartas de <b>${esc(o.name)}</b>.`);render();sched(()=>{if(S.phase==='peek'){S.peek=null;S.phase='play';advance(1)}},3200)}
+    if(cur().bot){const o=alive().filter(q=>q!==cur()).sort((a,b)=>a.hand.length-b.hand.length)[0];S.peek={by:S.turn,target:S.players.indexOf(o)};S.phase='peek';log(`<b>${esc(cur().name)}</b> muestra a todos las cartas de <b>${esc(o.name)}</b>.`);render();sched(()=>{if(S.phase==='peek'){S.peek=null;S.phase='play';advance(1)}},4500)}
     else{S.phase='spy';render()}
   }
   else if(v==='rr')roulette();

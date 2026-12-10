@@ -239,3 +239,10 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 @media(max-width:600px){.seat .av{width:26px;height:26px;font-size:14px}.seat{gap:5px;padding:4px 8px 4px 4px;font-size:13px}}
 @media(max-width:600px){.fan{--cw:21px;--fw:44px}.fan.open{--cw:26px}}
 .peek .card{animation:flipin .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--k,0)*60ms)}
+/* Espía: la mano espiada se voltea boca arriba en la mesa, más grande, para todos */
+.fan.open{--cw:clamp(34px,5.6vw,56px);z-index:5;filter:drop-shadow(0 0 14px #ffd166cc)}
+.fan.open .card{margin-left:calc(-1*var(--cw)*.22);rotate:none}
+.fan.open.down{transform:translate(-50%,30px)}
+.fan.open.up{transform:translate(-50%,calc(-100% - 30px))}
+@media(max-width:600px){.fan.open{--cw:38px}.fan.open .card{margin-left:calc(-1*var(--cw)*.45)}}
+@media(max-width:600px){.hand{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;overflow-y:visible;padding-top:18px}}
