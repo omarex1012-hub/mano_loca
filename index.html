@@ -257,6 +257,11 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 .fan.open.up{transform:translate(-50%,calc(-100% - 30px))}
 @media(max-width:600px){.fan.open{--cw:38px}.fan.open .card{margin-left:calc(-1*var(--cw)*.45)}}
 @media(max-width:600px){.hand{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;overflow-y:visible;padding-top:18px}}
+/* manos de los rivales más grandes y fáciles de contar, como en la mesa real */
+.fan{--cw:clamp(30px,4.8vw,54px);--fw:clamp(90px,17vw,230px)}
+.fan .card{margin-left:calc(-1*var(--cw) + min(var(--cw)*.5,var(--fw)/var(--n)));rotate:calc((var(--k) - var(--n)/2)*2.5deg)}
+.fan.down{transform:translate(-50%,26px) perspective(520px) rotateX(16deg) rotate(var(--tilt))}
+@media(max-width:600px){.fan{--cw:25px;--fw:64px}}
 </style>
 </head>
 <body>
